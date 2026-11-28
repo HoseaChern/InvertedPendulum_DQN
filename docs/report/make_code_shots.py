@@ -1,8 +1,7 @@
-"""Render code excerpts as PNG images for the LaTeX report.
+"""把源码片段渲染为 PNG, 供 LaTeX 报告作为代码截图使用.
 
-These are literal screenshots of the source files at the recorded line ranges;
-the report includes them to satisfy the "code screenshot" requirement without
-depending on a GUI editor.
+这些图片是源文件在指定行范围内的逐行截图; 报告用它满足"代码截图"要求,
+不依赖 GUI 编辑器.
 """
 
 from __future__ import annotations
@@ -11,16 +10,16 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "report" / "figures"
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "docs" / "figures"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
 
 EXCERPTS = [
-    ("dqn/agent.py", 31, 128, "agent_target_and_update.png"),
-    ("dqn/buffer.py", 34, 86, "buffer_replay.png"),
-    ("dqn/train.py", 161, 220, "train_loop.png"),
-    ("dqn/envs.py", 48, 96, "env_adapter.png"),
+    ("dqn/core/agent.py", 31, 128, "agent_target_and_update.png"),
+    ("dqn/core/buffer.py", 33, 85, "buffer_replay.png"),
+    ("dqn/training/train.py", 162, 221, "train_loop.png"),
+    ("dqn/envs/adapter.py", 46, 94, "env_adapter.png"),
 ]
 
 
@@ -51,7 +50,7 @@ def render(source: str, start: int, end: int, output: str) -> None:
 
     OUT.mkdir(parents=True, exist_ok=True)
     image.save(OUT / output, dpi=(150, 150))
-    print(f"wrote report/figures/{output}")
+    print(f"wrote docs/figures/{output}")
 
 
 def main() -> None:

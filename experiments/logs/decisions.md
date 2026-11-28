@@ -7,7 +7,7 @@
 - 原计划: 在 `DeepLearning/DeepQNetwork/` 下作为父 uv 工程的子目录, 使用 `src/` 布局, 命令以 `uv run --project ../..` 执行.
 - 改动: 仓库根设为 `/home/changli/Documents/InvertedPendulum_DQN`, 独立 `pyproject.toml` 与 `uv.lock`, flat 布局, 包目录 `dqn/` 位于根.
 - 原因: 当前工作区即项目根, 父目录不存在计划书假设的 uv 工程; flat 布局符合用户要求并缩短导入路径.
-- 影响面: `Plan.md` 第 1.3、4.1、6 节的路径与命令全部失效, 需在计划修订时重写.
+- 影响面: 原规划稿第 1.3、4.1、6 节的路径与命令全部失效, 需在计划修订时重写.
 
 ## 2026-11-28 依赖选择
 
@@ -18,10 +18,10 @@
 
 ## 2026-11-28 文档拆分
 
-- 原计划: 单个 `Plan.md` 保存目标、理论、命令、实验与风险.
-- 改动: `Plan.md` 保留目标、范围、里程碑与验收; 理论进 `docs/design.md`, 命令进 `docs/reproduction.md`, 数值进 `docs/experiments.md`, 故障进 `docs/troubleshooting.md`, 双驱车进 `docs/fishbot-extension.md`, 引用进 `docs/references.md`.
+- 原计划: 单个规划稿保存目标、理论、命令、实验与风险.
+- 改动: 规划稿保留目标、范围、里程碑与验收; 理论进 `docs/design.md`, 命令进 `docs/reproduction.md`, 数值进 `docs/experiments.md`, 故障进 `docs/troubleshooting.md`, 双驱车进 `docs/fishbot-extension.md`, 引用进 `docs/references.md`.
 - 原因: 单文件超过 700 行, 违反单一职责与 200 至 300 行的拆分阈值.
-- 影响面: 文档链接、命令与数值的唯一来源改变; `Plan.md` 不再重复公式与命令.
+- 影响面: 文档链接、命令与数值的唯一来源改变; 规划稿不再重复公式与命令.
 
 ## 2026-11-28 验证集与测试集分离
 
@@ -49,4 +49,11 @@
 - 原计划: 直接执行 `pytest`.
 - 改动: 测试命令加 `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`.
 - 原因: shell 注入 ROS 2 的 `PYTHONPATH`, pytest 自动加载 `launch_testing` 插件并因缺少 `yaml` 失败; 该失败与项目代码无关.
-- 影响面: 仅影响本机 pytest 调用; 不增加 `pyyaml` 依赖.
+- 影响面: 仅影响本机 pytest 调用; PyYAML 是配置解析的运行依赖, 与本故障无关.
+
+## 2026-11-28 工程重构与交付整理
+
+- 原计划: TOML 配置, 顶层 `runs/` 与 `report/`, 单层 `dqn/`, Python 文件头英文.
+- 改动: 配置改为 YAML; 训练输出改为 `out/`; `dqn/` 拆为 `core/`, `envs/`, `training/`, `evaluation/`; 报告与图片迁入 `docs/report/` 与 `docs/figures/`; Python 文件头改中文; 删除 `Plan.md`; 增加 Apache-2.0 许可证、`README_EN.md` 与阶段动画.
+- 原因: 用户偏好 YAML、`out` 命名与子目录组织; 报告需要与文档同处 `docs/`; 规划期文档已完整迁移, 不再保留重复来源.
+- 影响面: 命令入口改为 `dqn.training.*` 与 `dqn.evaluation.*`; 文档、测试、报告路径同步更新; `experiments/run/` 清理, 结果以 `experiments/logs/` 为准.

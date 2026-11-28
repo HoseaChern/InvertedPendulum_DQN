@@ -16,7 +16,7 @@ ModuleNotFoundError: No module named 'yaml'
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run pytest
 ```
 
-不要为此增加 `pyyaml` 依赖.
+PyYAML 是配置解析的运行依赖, 与本故障无关; 不要为 pytest 插件再引入其他依赖.
 
 ## 2. `uv sync` 重新下载 torch
 
@@ -36,13 +36,13 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run pytest
 
 原因: 默认后端尝试连接显示服务器.
 
-处置: `dqn/plot.py` 在导入 pyplot 前设置 `matplotlib.use("Agg")`; 不使用 `render_mode="human"`.
+处置: `dqn/evaluation/plot.py` 在导入 pyplot 前设置 `matplotlib.use("Agg")`; 不使用 `render_mode="human"`.
 
 ## 5. 训练目录已存在
 
 现象: 训练入口拒绝启动.
 
-原因: `runs/<run_name>/seed<k>/` 已存在, 防止覆盖历史结果.
+原因: `out/<run_name>/seed<k>/` 已存在, 防止覆盖历史结果.
 
 处置: 换 `run.name` 或 `--seed`; 确认丢弃旧结果时才使用 `--force`.
 
@@ -62,7 +62,13 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run pytest
 
 处置: 以 `summary.json` 的 100 回合结果为准; 同时报告 `best.pt` 与 `last.pt`, 检查是否灾难性遗忘.
 
-## 8. Markdown lint 报表格对齐
+## 8. 动画导出失败
+
+现象: `dqn.evaluation.animate` 保存 MP4 时报告找不到 `ffmpeg`.
+
+处置: 安装 `ffmpeg` 后重试; GIF 使用 PillowWriter, 只需要开发依赖 `pillow`. 两种输出在同一命令中生成, 若只缺 `ffmpeg`, 可以先保留 GIF.
+
+## 9. Markdown lint 报表格对齐
 
 原因: `markdownlint` 的 MD060 规则检查表格管道空格.
 

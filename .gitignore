@@ -14,21 +14,24 @@ wheels/
 .pytest_cache/
 
 # Training outputs (reproducible artifacts are archived under experiments/logs)
-runs/
+out/
 experiments/run/*
 !experiments/run/.gitkeep
 *.pt
 *.pth
 
 # LaTeX build artifacts
-report/*.aux
-report/*.log
-report/*.fls
-report/*.fdb_latexmk
-report/*.xdv
-report/*.out
-report/*.toc
-report/*.synctex.gz
+docs/report/*.aux
+docs/report/*.log
+docs/report/*.fls
+docs/report/*.fdb_latexmk
+docs/report/*.xdv
+docs/report/*.out
+docs/report/*.toc
+docs/report/*.synctex.gz
+
+# Submission copy with real author information
+docs/report/report_secrets.tex
 
 # Editor and OS files
 .vscode/

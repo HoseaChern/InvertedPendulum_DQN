@@ -130,23 +130,24 @@ $$
 
 ### 7.1 布局
 
-仓库根即项目根, 使用 uv flat 布局; 不建立 `src/` 层, 不依赖父工程. 目录与依赖见 `Plan.md` 与 `docs/reproduction.md`.
+仓库根即项目根, 使用 uv flat 布局; 不建立 `src/` 层, 不依赖父工程. 目录与依赖见 `docs/reproduction.md`.
 
 ### 7.2 模块职责
 
 | 模块 | 职责 | 关键接口 |
 |---|---|---|
-| `config.py` | TOML 解析、默认值、校验、快照 | `load_config(path) -> Config` |
-| `envs.py` | 环境契约与终止原因分类 | `EnvAdapter.reset(seed)`, `step(action) -> StepResult` |
-| `buffer.py` | 预分配环形回放 | `push(...)`, `sample(batch_size, rng) -> Batch` |
-| `model.py` | Q 网络 | `forward(obs: Tensor[B,4]) -> Tensor[B,2]` |
-| `agent.py` | 纯函数算法核心 | `epsilon_by_step`, `select_action`, `compute_target`, `optimize_model`, `sync_target` |
-| `rollout.py` | 通用回合执行与评估 | `run_episode`, `evaluate_policy` |
-| `train.py` | 训练入口与产物写入 | `main()`, `train(config)` |
-| `evaluate.py` | 独立评估入口 | `main()`, `evaluate(run_dir, episodes)` |
-| `report.py` | 多种子汇总 | `collect`, `aggregate` |
-| `compare.py` | 多配置验证曲线对比 | `load_curve`, `plot_curves` |
-| `plot.py` | 曲线与轨迹图 | `plot_learning_curve`, `plot_trajectory`, `plot_q_stats` |
+| `dqn/config.py` | YAML 解析、默认值、校验、快照 | `load_config(path) -> Config` |
+| `dqn/envs/adapter.py` | 环境契约与终止原因分类 | `EnvAdapter.reset(seed)`, `step(action) -> StepResult` |
+| `dqn/core/buffer.py` | 预分配环形回放 | `push(...)`, `sample(batch_size, rng) -> Batch` |
+| `dqn/core/model.py` | Q 网络 | `forward(obs: Tensor[B,4]) -> Tensor[B,2]` |
+| `dqn/core/agent.py` | 纯函数算法核心 | `epsilon_by_step`, `select_action`, `compute_target`, `optimize_model`, `sync_target` |
+| `dqn/training/rollout.py` | 通用回合执行与评估 | `run_episode`, `evaluate_policy` |
+| `dqn/training/train.py` | 训练入口与产物写入 | `main()`, `train(config)` |
+| `dqn/evaluation/evaluate.py` | 独立评估入口 | `main()`, `evaluate(run_dir, episodes)` |
+| `dqn/evaluation/report.py` | 多种子汇总 | `collect`, `aggregate` |
+| `dqn/evaluation/compare.py` | 多配置验证曲线对比 | `load_curve`, `plot_curves` |
+| `dqn/evaluation/plot.py` | 曲线与轨迹图 | `plot_learning_curve`, `plot_trajectory`, `plot_q_stats` |
+| `dqn/evaluation/animate.py` | 训练阶段对比动画 | `make_animation` |
 
 ### 7.3 环境适配器
 
@@ -185,7 +186,7 @@ def compute_target(
 ### 7.5 数据流
 
 ```text
-config.toml
+config.yaml
   -> Config
   -> EnvAdapter (CartPole)
   -> rollout: s_t -> a_t -> (r_t, s_{t+1}, terminated, truncated, reason)
@@ -214,7 +215,7 @@ $$
 
 | 文件 | 内容 |
 |---|---|
-| `config.toml` | 解析后的完整配置快照 |
+| `config.yaml` | 解析后的完整配置快照 |
 | `metadata.json` | git commit 与 dirty 标志、Python/torch/gymnasium/numpy 版本、平台、设备、线程数、起止时间、命令、配置哈希 |
 | `train.csv` | `step, episode, episode_return, episode_length, epsilon, loss, mean_q, max_q, grad_norm, reason` |
 | `eval.csv` | `step, split, episode, seed, return, length, reason`; `split` 为 `validation` 或 `test` |
@@ -223,12 +224,13 @@ $$
 | `eval.json` | 独立评估输出, 默认使用测试种子集 |
 | `last.pt` | 最后一步的在线网络、目标网络、优化器、步数 |
 | `best.pt` | 验证均值最高的检查点, 附验证步数 |
+| `checkpoints/step_XXXXXX.pt` | 可选中间检查点, 由 `train.checkpoint_interval` 控制, 用于阶段动画 |
 
 `metadata.json` 中的 `command` 与 `config_sha256` 用于回答"这条曲线由哪条命令、哪份配置生成". 产物 schema 与命令的唯一来源是 `docs/reproduction.md`.
 
 ## 9. 扩展边界
 
-`dqn/` 只依赖 `gymnasium`、`numpy`、`torch`; 不导入 `tuning/`, 不依赖 ROS 或微控制器. 双驱车的真实字段与接入缺口见 `docs/fishbot-extension.md`. 该扩展为非主线, 不进入本次作业验收.
+`dqn/` 只依赖 `gymnasium`、`numpy`、`pyyaml`、`torch`; 不导入 `tuning/`, 不依赖 ROS 或微控制器. 双驱车的真实字段与接入缺口见 `docs/fishbot-extension.md`. 该扩展为非主线, 不进入本次作业验收.
 
 ## 10. 已知限制
 
@@ -237,3 +239,24 @@ $$
 3. 475 是社区约定, 不是 Gymnasium 官方判据.
 4. 默认 CPU 训练; 切换 CUDA 后不承诺逐位复现.
 5. 网络与超参数规模小, 结论不适用于高维视觉任务.
+
+## 11. 验收与风险
+
+主验收判据:
+
+1. 基线配置在 5 个训练种子上, 至少 3 个种子的 `best.pt` 在测试集 100 回合上的平均回报不低于 475.
+2. 5 个种子的聚合均值不低于 475, 满程率不低于 0.8.
+3. 所有种子结果全部报告, 不只报告最佳种子.
+4. `ruff check`、`ruff format --check`、pytest 与 markdownlint 无差异.
+
+风险与备选:
+
+| 风险 | 触发条件 | 备选 |
+|---|---|---|
+| 训练高方差 | 同配置种子间最终回报差异大于 50 | 报告全部种子; 增加种子; 以中位数与满程率为主指标 |
+| 灾难性遗忘 | 训练后期评估骤降 | 验证集早停; 同时报告 `best.pt` 与 `last.pt` |
+| 终止/截断混淆 | 目标值在失败状态异常偏高 | `test_target.py` 覆盖四种组合 |
+| 评估集泄漏 | 训练种子与评估种子重叠 | 验证种子 10000 起, 测试种子 20000 起 |
+| 环境版本漂移 | `gymnasium` 升级后奖励或 API 变化 | `uv.lock` 锁定; 契约测试 |
+| CPU/GPU 非确定性 | 同种子结果不同 | 默认 CPU; 记录线程数; CUDA 只报统计 |
+| 双驱车接口与固件不符 | 参数字段或单位不一致 | 以 `FishBotCtrl_ESP32` 的 `config.example.h` 为准 |

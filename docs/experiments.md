@@ -41,15 +41,15 @@
 
 | 编号 | 配置路径 | 配置差异 | 对照目的 | 种子数 |
 |---|---|---|---|---|
-| E0 | `configs/base.toml` | 基线, Double DQN 开启 | 主结果 | 5 |
-| E1 | `configs/sweep/double_off.toml` | `double_dqn = false` | 过估计与稳定性 | 3 |
-| E2 | `configs/sweep/gamma_0.95.toml` | $\gamma=0.95$ | 短视对回报上界的影响 | 3 |
-| E3 | `configs/sweep/lr_1e-4.toml` | 学习率 $10^{-4}$ | 收敛速度与稳定性 | 3 |
-| E4 | `configs/sweep/lr_5e-4.toml` | 学习率 $5\times10^{-4}$ | 学习率敏感性 | 3 |
-| E5 | `configs/sweep/target_100.toml` | 目标同步 100 | 目标漂移 | 3 |
-| E6 | `configs/sweep/target_1000.toml` | 目标同步 1000 | 目标滞后 | 3 |
-| E7 | `configs/sweep/eps_5000.toml` | $\varepsilon$ 衰减 5000 | 探索不足 | 3 |
-| E8 | `configs/sweep/eps_20000.toml` | $\varepsilon$ 衰减 20000 | 探索过长 | 3 |
+| E0 | `configs/base.yaml` | 基线, Double DQN 开启 | 主结果 | 5 |
+| E1 | `configs/sweep/double_off.yaml` | `double_dqn = false` | 过估计与稳定性 | 3 |
+| E2 | `configs/sweep/gamma_0.95.yaml` | $\gamma=0.95$ | 短视对回报上界的影响 | 3 |
+| E3 | `configs/sweep/lr_1e-4.yaml` | 学习率 $10^{-4}$ | 收敛速度与稳定性 | 3 |
+| E4 | `configs/sweep/lr_5e-4.yaml` | 学习率 $5\times10^{-4}$ | 学习率敏感性 | 3 |
+| E5 | `configs/sweep/target_100.yaml` | 目标同步 100 | 目标漂移 | 3 |
+| E6 | `configs/sweep/target_1000.yaml` | 目标同步 1000 | 目标滞后 | 3 |
+| E7 | `configs/sweep/eps_5000.yaml` | $\varepsilon$ 衰减 5000 | 探索不足 | 3 |
+| E8 | `configs/sweep/eps_20000.yaml` | $\varepsilon$ 衰减 20000 | 探索过长 | 3 |
 
 共 9 组, 29 次训练 (E0 五次, 其余各三次). 若时间不足, 报告至少 E0、E1、E2、E5、E6 五组, 其余放入附录.
 
@@ -143,7 +143,7 @@ E0 基线, 5 个训练种子, 测试集 100 回合:
 3. 达到 500 的样本效率差异较大 (首次验证 500 在 50000 至 170000 步之间), 单种子曲线不能代表总体; 报告必须给 5 种子分布.
 4. 终止原因全部为 `time_limit`, 即 100 回合均跑满 500 步; 没有角度或位置越界.
 
-汇总文件: `experiments/run/base_summary/runs.csv`, `experiments/run/base_summary/aggregate.json`.
+汇总文件: `experiments/logs/2026-11-28_E0_baseline/seeds.csv`, `experiments/logs/2026-11-28_E0_baseline/aggregate.json`.
 
 ### 6.4 E1 关闭 Double DQN(3 种子)
 
@@ -164,7 +164,7 @@ Q 值诊断, 取每次运行最后 50 个有更新的回合:
 
 解释: 原生 DQN 的 $\max$ 同时用于动作选择与评估, 式 (5) 的过估计使 `max_q` 与 `mean_q` 的差距更大, 损失也更高; 这与 Double DQN 的动机一致. 但两者最终都能达标, 因此结论是"机制可见, 最终性能无显著差异", 不是"Double DQN 必然更好".
 
-汇总文件: `experiments/run/double_off_summary/runs.csv`, `experiments/run/double_off_summary/aggregate.json`. 归档: `experiments/logs/2026-11-28_E1_double_off/`.
+汇总文件: `experiments/logs/2026-11-28_E1_double_off/seeds.csv`, `experiments/logs/2026-11-28_E1_double_off/aggregate.json`. 归档: `experiments/logs/2026-11-28_E1_double_off/`.
 
 ### 6.5 E2 至 E8 汇总
 
@@ -189,7 +189,7 @@ Q 值诊断, 取每次运行最后 50 个有更新的回合:
 5. E3 的学习率 $10^{-4}$ 三个种子中一个 `best.pt` 仅 117.87, 另一个到 200000 步才勉强达标; 均值 372.62, 成功率 0.667. 学习率过低在本预算内欠拟合且方差大, 不推荐.
 6. E7 与 E8 的探索衰减都能达标. E7 (5000) 的早停步为 80000 至 200000, 与 E0 接近; E8 (20000) 为 130000 至 200000, 收敛更慢. 基线 10000 是折中, 没有证据支持更短或更长的衰减显著更好.
 
-汇总文件: `experiments/run/{gamma_0.95,lr_1e-4,lr_5e-4,target_100,target_1000,eps_5000,eps_20000}_summary/`. 归档: `experiments/logs/2026-11-28_E2_gamma_0.95/` 至 `2026-11-28_E8_eps_20000/`. 对比图: `experiments/run/compare_E0_E1.png`, `experiments/run/compare_target_sync.png`, `experiments/run/compare_gamma.png`, `experiments/run/compare_lr.png`, `experiments/run/compare_eps.png`.
+汇总与归档: `experiments/logs/2026-11-28_E2_gamma_0.95/` 至 `2026-11-28_E8_eps_20000/`. 对比图: `docs/figures/compare_E0_E1.png`, `docs/figures/compare_target_sync.png`, `docs/figures/compare_gamma.png`, `docs/figures/compare_lr.png`, `docs/figures/compare_eps.png`.
 
 ### 6.6 PD 基线
 
@@ -209,7 +209,20 @@ $$
 
 解释: PD 在 CartPole 上已经达到环境上限, DQN 没有超过 PD. 这说明 CartPole 的全状态反馈很容易, DQN 的价值在于不依赖已知模型与手工增益, 而不是在该任务上取得更高回报. 报告必须明确这一边界, 不把 500 解释为 DQN 优于经典控制.
 
-归档: `experiments/run/pd_baseline/eval.json`, 代码 `baselines/pd.py`, 测试 `tests/test_pd.py`.
+归档: `experiments/logs/2026-11-28_PD_baseline/eval.json`, 代码 `baselines/pd.py`, 测试 `tests/test_pd.py`.
+
+### 6.7 阶段动画
+
+`configs/animate.yaml` 以 seed 0 训练 80000 步, 每 10000 步保存一个检查点. 用同一个测试初始状态 `seed=20000` 回放四个阶段:
+
+| 阶段 | 回合长度 | 现象 |
+|---|---|---|
+| 随机策略 | 9 | 立即倒杆 |
+| 10000 步 | 201 | 能短暂平衡, 仍在漂移 |
+| 40000 步 | 136 | 仍会失衡, 动作抖动 |
+| 60000 步 | 500 | 跑满全程 |
+
+产物: `docs/figures/cartpole_stages.gif`, `docs/figures/cartpole_stages.mp4`, `docs/figures/cartpole_stages.png` (静态封面). 复现命令见 `docs/reproduction.md`.
 
 归档路径: `experiments/logs/<date>_<tag>/`. 结果写入后只读, 不再改写.
 

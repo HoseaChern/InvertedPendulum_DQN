@@ -18,7 +18,7 @@
 \setCJKmainfont{Noto Serif CJK SC}
 \setCJKsansfont{Noto Sans CJK SC}
 \setCJKmonofont{Noto Sans Mono CJK SC}
-\graphicspath{{figures/}}
+\graphicspath{{../figures/}}
 
 \hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
 \pagestyle{fancy}
@@ -30,7 +30,7 @@
 
 \title{\textbf{基于 Double DQN 的倒立摆控制}\\[0.4em]
 \large 算法原理、代码实现与实验分析}
-\author{姓名: 待填写 \quad 学号: 待填写}
+\author{作者信息见提交版}
 \date{2026 年 11 月 28 日}
 
 \begin{document}
@@ -157,19 +157,22 @@ g\leftarrow g\cdot\min\left(1,\frac{c}{\|g\|_2}\right).
 
 \begin{table}[H]
 \centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
 \caption{模块职责与公式对应}
-\begin{tabular}{p{0.2\linewidth}p{0.36\linewidth}p{0.34\linewidth}}
+\begin{tabular}{p{0.28\linewidth}p{0.34\linewidth}p{0.3\linewidth}}
 \toprule
 模块 & 职责 & 对应公式或对象 \\
 \midrule
-\code{dqn/envs.py} & 环境契约与终止原因分类 & MDP 转移与终止 \\
-\code{dqn/buffer.py} & 预分配环形回放 & $\mathcal{D}$ \\
-\code{dqn/model.py} & Q 网络 & $Q(s,a;\theta)$ \\
-\code{dqn/agent.py} & 目标值、动作选择、优化步 & 式 (6)--(11) \\
-\code{dqn/train.py} & 训练循环、检查点、早停 & 算法 1 \\
-\code{dqn/rollout.py} & 回合执行与评估统计 & 回报与成功率 \\
-\code{dqn/report.py} & 多种子汇总 & 均值、标准差、满程率 \\
-\code{dqn/plot.py} & 曲线与轨迹图 & 报告图 \\
+\code{dqn/envs/adapter.py} & 环境契约与终止原因分类 & MDP 转移与终止 \\
+\code{dqn/core/buffer.py} & 预分配环形回放 & $\mathcal{D}$ \\
+\code{dqn/core/model.py} & Q 网络 & $Q(s,a;\theta)$ \\
+\code{dqn/core/agent.py} & 目标值、动作选择、优化步 & 式 (6)--(11) \\
+\code{dqn/training/train.py} & 训练循环、检查点、早停 & 算法 1 \\
+\code{dqn/training/rollout.py} & 回合执行与评估统计 & 回报与成功率 \\
+\code{dqn/evaluation/report.py} & 多种子汇总 & 均值、标准差、满程率 \\
+\code{dqn/evaluation/plot.py} & 曲线与轨迹图 & 报告图 \\
+\code{dqn/evaluation/animate.py} & 阶段动画 & 同初态对比 \\
 \code{baselines/pd.py} & 经典 PD 对照 & 全状态反馈 \\
 \bottomrule
 \end{tabular}
@@ -177,12 +180,12 @@ g\leftarrow g\cdot\min\left(1,\frac{c}{\|g\|_2}\right).
 
 \subsection{关键代码截图}
 
-图 \ref{fig:agent} 给出 \code{dqn/agent.py} 中目标值与优化步的实现. 式 (6) 与 (7) 的分支对应 \code{double_dqn} 开关; 式 (8) 对应 \code{F.huber_loss}; 式 (11) 对应 \code{clip_grad_norm_}.
+图 \ref{fig:agent} 给出 \code{dqn/core/agent.py} 中目标值与优化步的实现. 式 (6) 与 (7) 的分支对应 \code{double_dqn} 开关; 式 (8) 对应 \code{F.huber_loss}; 式 (11) 对应 \code{clip_grad_norm_}.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.82\textheight,keepaspectratio]{agent_target_and_update.png}
-\caption{\code{dqn/agent.py} 的目标值、动作选择与优化步截图}
+\caption{\code{dqn/core/agent.py} 的目标值、动作选择与优化步截图}
 \label{fig:agent}
 \end{figure}
 
@@ -191,7 +194,7 @@ g\leftarrow g\cdot\min\left(1,\frac{c}{\|g\|_2}\right).
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\linewidth,height=0.82\textheight,keepaspectratio]{buffer_replay.png}
-\caption{\code{dqn/buffer.py} 的回放缓冲区截图}
+\caption{\code{dqn/core/buffer.py} 的回放缓冲区截图}
 \label{fig:buffer}
 \end{figure}
 
@@ -200,7 +203,7 @@ g\leftarrow g\cdot\min\left(1,\frac{c}{\|g\|_2}\right).
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth,height=0.82\textheight,keepaspectratio]{train_loop.png}
-\caption{\code{dqn/train.py} 的训练循环截图}
+\caption{\code{dqn/training/train.py} 的训练循环截图}
 \label{fig:train}
 \end{figure}
 
@@ -209,13 +212,13 @@ g\leftarrow g\cdot\min\left(1,\frac{c}{\|g\|_2}\right).
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\linewidth,height=0.82\textheight,keepaspectratio]{env_adapter.png}
-\caption{\code{dqn/envs.py} 的环境适配器与终止原因分类截图}
+\caption{\code{dqn/envs/adapter.py} 的环境适配器与终止原因分类截图}
 \label{fig:env}
 \end{figure}
 
 \subsection{复现协议}
 
-每个运行目录包含 \code{config.toml}, \code{metadata.json}, \code{train.csv}, \code{eval.csv}, \code{last.pt}, \code{best.pt}, \code{eval_best.json} 与 \code{summary.json}. \code{metadata.json} 记录 git commit、Python/torch/gymnasium/numpy 版本、设备、线程数、命令与配置哈希. 训练入口拒绝覆盖已有目录, 除非显式 \code{--force}.
+每个运行目录包含 \code{config.yaml}, \code{metadata.json}, \code{train.csv}, \code{eval.csv}, \code{last.pt}, \code{best.pt}, \code{eval_best.json} 与 \code{summary.json}. \code{metadata.json} 记录 git commit、Python/torch/gymnasium/numpy 版本、设备、线程数、命令与配置哈希. 训练入口拒绝覆盖已有目录, 除非显式 \code{--force}.
 
 验证集与测试集分离: 训练中每 10000 步用验证种子 \code{10000} 起 20 回合选择检查点; 最终报告用测试种子 \code{20000} 起 100 回合. 早停只读取验证集, 测试集不参与任何选择.
 
@@ -344,6 +347,17 @@ E1 原生 DQN & 3 & 91.6 & 13.4 \\
 \includegraphics[width=0.8\linewidth]{trajectory.png}
 \caption{E0 的一回合轨迹: 小车位置与杆角}
 \label{fig:traj}
+\end{figure}
+
+\subsection{训练阶段动画}
+
+用同一个初始状态回放四个阶段: 随机策略存活 9 步, 10000 步检查点存活 201 步, 40000 步检查点存活 136 步, 60000 步检查点存活 500 步. 图 \ref{fig:stages} 是静态封面; 完整动画见 \code{docs/figures/cartpole_stages.gif} 与 \code{docs/figures/cartpole_stages.mp4}. 40000 步仍会失衡, 说明验证曲线在 10000 至 50000 步之间的波动是真实的策略不稳定, 不是评估噪声.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{cartpole_stages.png}
+\caption{随机策略、10000 步、40000 步与 60000 步的同初态对比}
+\label{fig:stages}
 \end{figure}
 
 \subsection{PD 基线}
