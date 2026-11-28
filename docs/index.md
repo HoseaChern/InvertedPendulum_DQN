@@ -18,7 +18,7 @@
 | `docs/reproduction.md` | 在新机器上按什么顺序执行哪些命令 | 命令与产物 schema |
 | `docs/experiments.md` | 实测多少、是否达标、偏离为何 | 数值与统计 |
 | `docs/troubleshooting.md` | 故障现象、原因、处置 | 诊断 |
-| `docs/fishbot-extension.md` | 双驱车接口、固件事实、接入缺口 | 非主线扩展 |
+| `docs/fishbot-extension.md` | 双驱车接口、固件事实、路线与参数自整定计划 | 非主线扩展 |
 | `docs/report/report.tex` | LaTeX 报告正文 | 交付报告 |
 | `docs/references.md` | 一手来源与访问日期 | 引用 |
 | `experiments/logs/decisions.md` | 偏离计划的日期、原因、影响面 | 决策日志 |

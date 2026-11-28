@@ -62,7 +62,7 @@ The variable only affects pytest plugin autoloading; it does not change project 
 
 ## Documentation
 
-Start at `docs/index.md`: theory in `docs/design.md`, commands in `docs/reproduction.md`, measurements in `docs/experiments.md`, and the two-wheel extension in `docs/fishbot-extension.md`. The LaTeX report is `docs/report/report.tex`; the compiled PDF is `docs/report/report.pdf`.
+Start at `docs/index.md`: theory in `docs/design.md`, commands in `docs/reproduction.md`, measurements in `docs/experiments.md`, the two-wheel interface and tuning plan in `docs/fishbot-extension.md`. The LaTeX report is `docs/report/report.tex`; the compiled PDF is `docs/report/report.pdf`.
 
 ## License
 

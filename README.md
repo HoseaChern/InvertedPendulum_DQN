@@ -63,7 +63,7 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run pytest
 
 ## 文档
 
-从 `docs/index.md` 进入: 理论见 `docs/design.md`, 命令见 `docs/reproduction.md`, 数值见 `docs/experiments.md`, 双驱车接口见 `docs/fishbot-extension.md`. LaTeX 报告见 `docs/report/report.tex`, 编译产物 `docs/report/report.pdf`.
+从 `docs/index.md` 进入: 理论见 `docs/design.md`, 命令见 `docs/reproduction.md`, 数值见 `docs/experiments.md`, 双驱车接口、路线与参数自整定方案见 `docs/fishbot-extension.md`. LaTeX 报告见 `docs/report/report.tex`, 编译产物 `docs/report/report.pdf`.
 
 ## 许可
 
