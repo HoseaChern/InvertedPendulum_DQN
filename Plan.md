@@ -1,6 +1,6 @@
 # 计划书: CartPole 上的 Double DQN 控制
 
-**状态**: 执行中; M0 至 M6 已完成, E0 至 E8 全部完成并归档; M7 报告与文档冻结待完成. **日期**: 2026-11-28. **仓库**: `/home/changli/Documents/InvertedPendulum_DQN`.
+**状态**: 执行中; M0 至 M6 已完成, E0 至 E8 全部完成并归档, LaTeX 报告已编译; M7 文档冻结与最终 tag 待完成. **日期**: 2026-11-28. **仓库**: `/home/changli/Documents/InvertedPendulum_DQN`.
 
 文档职责: 本文只负责目标、范围、里程碑与验收; 理论见 `docs/design.md`, 命令见 `docs/reproduction.md`, 数值与实验见 `docs/experiments.md`, 双驱车扩展见 `docs/fishbot-extension.md`, 引用见 `docs/references.md`.
 
@@ -158,11 +158,11 @@
 
 目标: 完成第 4 节矩阵, 形成可核对的因果链.
 
-步骤: 运行 E0 到 E8; 用 `dqn.report` 汇总 `best` 与 `last` 的测试结果; 绘制聚合曲线; 将定稿结果复制到 `experiments/logs/<date>_<tag>/`; 记录偏离.
+步骤: 运行 E0 到 E8; 运行 PD 基线 (`baselines/pd.py`) 作为经典控制对照; 用 `dqn.report` 汇总 `best` 与 `last` 的测试结果; 绘制聚合曲线; 将定稿结果复制到 `experiments/logs/<date>_<tag>/`; 记录偏离.
 
 产物: `runs.csv`, `aggregate.json`、聚合曲线、归档目录.
 
-验收: 每组种子齐全; 汇总表含均值、标准差、满程率与终止原因; `best.pt` 与 `last.pt` 均在测试集上评估; 至少三条"参数变化 -> 曲线变化 -> 公式解释"的因果链.
+验收: 每组种子齐全; 汇总表含均值、标准差、满程率与终止原因; `best.pt` 与 `last.pt` 均在测试集上评估; PD 基线在相同测试种子集上评估; 至少三条"参数变化 -> 曲线变化 -> 公式解释"的因果链.
 
 注意: 失败运行保留现场, 不删除日志.
 

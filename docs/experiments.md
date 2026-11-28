@@ -191,6 +191,26 @@ Q 值诊断, 取每次运行最后 50 个有更新的回合:
 
 汇总文件: `experiments/run/{gamma_0.95,lr_1e-4,lr_5e-4,target_100,target_1000,eps_5000,eps_20000}_summary/`. 归档: `experiments/logs/2026-11-28_E2_gamma_0.95/` 至 `2026-11-28_E8_eps_20000/`. 对比图: `experiments/run/compare_E0_E1.png`, `experiments/run/compare_target_sync.png`, `experiments/run/compare_gamma.png`, `experiments/run/compare_lr.png`, `experiments/run/compare_eps.png`.
 
+### 6.6 PD 基线
+
+控制律:
+
+$$
+u=k_\theta\theta+k_{\dot\theta}\dot{\theta}+k_x x+k_{\dot x}\dot{x},\qquad
+a=\mathbb{1}[u>0]. \tag{12}
+$$
+
+参数在验证种子 `10000` 起 20 回合上确认, 冻结后只在测试种子 `20000` 起 100 回合上评估. 结果:
+
+| 控制器 | 参数 | 训练步数 | 测试均值 | 标准差 | 满程率 | 成功率 |
+|---|---|---|---|---|---|---|
+| PD | $k_\theta=1.0$, $k_{\dot\theta}=0.1$, $k_x=0.05$, $k_{\dot x}=0.05$ | 0 | 500.00 | 0.00 | 1.00 | 1.00 |
+| E0 Double DQN | 5 种子 | 70k 至 190k | 500.00 | 0.00 | 1.00 | 1.00 |
+
+解释: PD 在 CartPole 上已经达到环境上限, DQN 没有超过 PD. 这说明 CartPole 的全状态反馈很容易, DQN 的价值在于不依赖已知模型与手工增益, 而不是在该任务上取得更高回报. 报告必须明确这一边界, 不把 500 解释为 DQN 优于经典控制.
+
+归档: `experiments/run/pd_baseline/eval.json`, 代码 `baselines/pd.py`, 测试 `tests/test_pd.py`.
+
 归档路径: `experiments/logs/<date>_<tag>/`. 结果写入后只读, 不再改写.
 
 ## 7. 因果链清单

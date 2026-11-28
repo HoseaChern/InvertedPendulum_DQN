@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-核心实现、测试、训练与评估入口已完成, E0 至 E8 矩阵全部运行完成. E0 基线 5 个种子在新协议下全部达到测试集 100 回合均值 500; E1 关闭 Double DQN 也达标, 但 `max_q - mean_q` 与损失更大. E5 (目标同步 100) 最快达标, 40000 至 60000 步; E2 ($\gamma=0.95$) 的 `best.pt` 约 499, 但 `last.pt` 全部失败; E3 (学习率 $10^{-4}$) 仅 2/3 达标. 旧协议曾出现灾难性遗忘, 正式协议因此改为验证集与测试集分离并加入早停. 报告与文档冻结待完成.
+核心实现、测试、训练与评估入口已完成, E0 至 E8 矩阵全部运行完成. E0 基线 5 个种子在新协议下全部达到测试集 100 回合均值 500; E1 关闭 Double DQN 也达标, 但 `max_q - mean_q` 与损失更大. E5 (目标同步 100) 最快达标, 40000 至 60000 步; E2 ($\gamma=0.95$) 的 `best.pt` 约 499, 但 `last.pt` 全部失败; E3 (学习率 $10^{-4}$) 仅 2/3 达标. PD 基线在相同测试集上也达到 500, 说明 CartPole 的经典全状态反馈本身很容易. 旧协议曾出现灾难性遗忘, 正式协议因此改为验证集与测试集分离并加入早停. LaTeX 报告见 `report/main.pdf`; 文档冻结待完成.
 
 已确认的环境事实:
 
@@ -32,6 +32,7 @@ InvertedPendulum_DQN/
 ├── pyproject.toml      uv 工程与工具配置
 ├── uv.lock             依赖锁定
 ├── dqn/                算法核心与命令行入口
+├── baselines/          PD 经典控制基线
 ├── tuning/             双驱车参数自整定接口, 非主线
 ├── configs/            训练配置
 ├── tests/              公式级与环境契约测试
@@ -54,4 +55,4 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run pytest
 
 ## 文档
 
-从 `docs/index.md` 进入: 理论见 `docs/design.md`, 命令见 `docs/reproduction.md`, 数值见 `docs/experiments.md`, 双驱车接口见 `docs/fishbot-extension.md`. 计划与里程碑见 `Plan.md`.
+从 `docs/index.md` 进入: 理论见 `docs/design.md`, 命令见 `docs/reproduction.md`, 数值见 `docs/experiments.md`, 双驱车接口见 `docs/fishbot-extension.md`. 计划与里程碑见 `Plan.md`. LaTeX 报告见 `report/main.tex`, 编译产物 `report/main.pdf`.

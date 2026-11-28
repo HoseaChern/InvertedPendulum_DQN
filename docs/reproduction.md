@@ -69,9 +69,12 @@ uv run python -m dqn.compare \
   --run runs/base --label E0 \
   --run runs/double_off --label E1 \
   --output experiments/run/compare_E0_E1.png
+uv run python -m baselines.pd \
+  --episodes 100 --seed-base 20000 \
+  --output experiments/run/pd_baseline/eval.json
 ```
 
-`dqn.report` 读取 `seed*/summary.json`, 输出 `runs.csv` 与 `aggregate.json`; 同时汇总 `best` 与 `last`. `dqn.plot` 读取单次运行的 CSV 与检查点. `dqn.compare` 读取多个配置目录的验证集曲线, 忽略测试集行.
+`dqn.report` 读取 `seed*/summary.json`, 输出 `runs.csv` 与 `aggregate.json`; 同时汇总 `best` 与 `last`. `dqn.plot` 读取单次运行的 CSV 与检查点. `dqn.compare` 读取多个配置目录的验证集曲线, 忽略测试集行. `baselines.pd` 在测试种子集上评估固定增益的 PD 基线, 不参与训练.
 
 无显示环境下使用 matplotlib Agg 后端. 输出:
 
@@ -127,6 +130,16 @@ uv run python -m dqn.evaluate --run runs/base/seed0 --episodes 100
 3. `best.pt` 重新加载后, 100 回合评估结果与 `summary.json` 一致.
 4. 相同配置与种子在 CPU 上重复 2000 步, `train.csv` 数值一致.
 
-## 9. 故障排除
+## 9. 报告编译
+
+```bash
+uv run python report/make_code_shots.py
+cd report
+latexmk -xelatex -interaction=nonstopmode main.tex
+```
+
+产物: `report/main.pdf`. 代码截图来自 `dqn/agent.py`, `dqn/buffer.py`, `dqn/train.py`, `dqn/envs.py` 的固定行范围; 修改这些文件后需同步 `report/make_code_shots.py` 的行号.
+
+## 10. 故障排除
 
 见 `docs/troubleshooting.md`.

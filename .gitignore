@@ -20,6 +20,16 @@ experiments/run/*
 *.pt
 *.pth
 
+# LaTeX build artifacts
+report/*.aux
+report/*.log
+report/*.fls
+report/*.fdb_latexmk
+report/*.xdv
+report/*.out
+report/*.toc
+report/*.synctex.gz
+
 # Editor and OS files
 .vscode/
 .DS_Store

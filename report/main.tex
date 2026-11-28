@@ -1,0 +1,415 @@
+\documentclass[UTF8,a4paper,12pt,fontset=none]{ctexart}
+
+\usepackage{geometry}
+\geometry{margin=2.4cm}
+\setlength{\headheight}{15pt}
+\sloppy
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+
+\setCJKmainfont{Noto Serif CJK SC}
+\setCJKsansfont{Noto Sans CJK SC}
+\setCJKmonofont{Noto Sans Mono CJK SC}
+\graphicspath{{figures/}}
+
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Double DQN 倒立摆控制}
+\fancyhead[R]{\thepage}
+
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+\title{\textbf{基于 Double DQN 的倒立摆控制}\\[0.4em]
+\large 算法原理、代码实现与实验分析}
+\author{姓名: 待填写 \quad 学号: 待填写}
+\date{2026 年 11 月 28 日}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+本文在 \code{gymnasium} 的 \code{CartPole-v1} 上从零实现 Double DQN, 给出从 MDP、贝尔曼最优方程、TD 目标、Huber 损失、经验回放到目标网络与 $\varepsilon$-贪心的完整映射. 实验采用 5 个训练种子, 训练集与验证集、测试集分离, 并以验证集早停抑制灾难性遗忘. 基线配置的 5 个种子全部在 100 回合测试集上达到 500.0 的平均回报. 消融实验显示: 关闭 Double DQN 后最终性能无显著差异, 但 Q 值过估计差距与损失更大; $\gamma=0.95$ 的 \code{best.pt} 可达到约 499, 但 \code{last.pt} 全部失败; 目标同步间隔 100 收敛最快. 作为经典控制对照, 手调 PD 控制器同样达到 500.0. 因此本文不宣称 DQN 优于经典控制, 而是把 CartPole 作为验证学习流程、复现协议与未来双驱平衡车参数自整定接口的最小闭环.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{任务与目标}
+
+\subsection{任务}
+
+倒立摆任务要求控制器通过左右两个离散动作保持小车上的杆直立. 环境为 \code{CartPole-v1}, 状态为
+\[
+s=[x,\ \dot{x},\ \theta,\ \dot{\theta}]^\top,
+\]
+其中 $x$ 为小车位置, $\theta$ 为杆相对竖直向上方向的夹角. 动作为 $\{0,1\}$, 分别对应固定幅值的左、右推力. 当 $|\theta|>12^\circ$ 或 $|x|>2.4$ 时终止, 达到 500 步时截断.
+
+本文的目标不是只得到一个能跑通的脚本, 而是建立一条可核对的链条: 每个算法模块对应一条公式, 每个实验结论对应一个可复现的命令与归档文件.
+
+\subsection{交付与判据}
+
+主判据为: 基线配置在 5 个训练种子上, 至少 3 个种子的 \code{best.pt} 在测试集 100 回合上的平均回报不低于 475; 5 个种子的聚合均值不低于 475, 满程率不低于 0.8. 所有种子结果全部报告, 不只报告最佳种子.
+
+475 是 OpenAI Gym 社区约定, 不是 Gymnasium 官方文档的判据. 官方文档只给出最大回报 500 与奖励定义. 本文在报告中明确这一来源.
+
+\subsection{非目标}
+
+本文不实现超级马里奥任务, 不引入 \code{stable-baselines3} 等算法封装库, 不把 PID 嵌入 DQN 策略内部, 不使用 \code{pygame} 实时渲染. 双驱平衡车的固件与参数自整定器不在本仓库实现; 本仓库只保留与真实固件字段对应的接口契约.
+
+\section{算法原理}
+
+\subsection{CartPole 动力学}
+
+记小车质量 $M_c=1.0$, 杆质量 $m_p=0.1$, 杆半长 $l=0.5$, 重力 $g=9.8$, 动作对应固定力 $F=\pm10$. 环境按显式欧拉法以 $\Delta t=0.02\,\mathrm{s}$ 推进:
+\begin{equation}
+\ddot{\theta}=
+\frac{g\sin\theta-\cos\theta\left[\dfrac{F+m_p l\dot{\theta}^2\sin\theta}{M_c+m_p}\right]}
+{l\left(\dfrac{4}{3}-\dfrac{m_p\cos^2\theta}{M_c+m_p}\right)},
+\end{equation}
+\begin{equation}
+\ddot{x}=\frac{F+m_p l\left(\dot{\theta}^2\sin\theta-\ddot{\theta}\cos\theta\right)}{M_c+m_p}.
+\end{equation}
+
+代码调用 \code{gymnasium} 环境, 不重复实现式 (1) 与 (2); 这两式用于解释状态含义与终止边界.
+
+\subsection{MDP 与有限时域回报}
+
+MDP 为 $(\mathcal{S},\mathcal{A},P,r,\gamma)$, 其中 $\mathcal{S}\subset\mathbb{R}^4$, $\mathcal{A}=\{0,1\}$. 默认奖励 $r_t=1$ 对每个转移成立, 包含终止转移. 有限时域折扣回报为
+\begin{equation}
+G_t=\sum_{k=0}^{T-t-1}\gamma^k r_{t+k+1},\qquad
+G_t\le\sum_{k=0}^{499}\gamma^k=\frac{1-\gamma^{500}}{1-\gamma}.
+\end{equation}
+当 $\gamma=0.99$ 时上界约 99.34, 不是无限时域上界 $1/(1-\gamma)=100$. 因为每步奖励为 1, 回报等于回合长度; 最大化回报等价于最大化存活步数, 但计数包含终止步.
+
+\subsection{贝尔曼最优方程与 Double DQN}
+
+动作价值函数满足
+\begin{equation}
+Q^*(s,a)=\mathbb{E}_{s'\sim P}\left[r+\gamma\max_{a'}Q^*(s',a')\right].
+\end{equation}
+DQN 用参数 $\theta$ 的网络 $Q(s,a;\theta)$ 近似 $Q^*$, 目标网络参数记为 $\theta^-$. 原生 DQN 的 TD 目标为
+\begin{equation}
+y=r+\gamma(1-\text{terminated})\max_{a'}Q(s',a';\theta^-).
+\end{equation}
+Double DQN 把动作选择交给在线网络, 把动作评估交给目标网络:
+\begin{equation}
+y=r+\gamma(1-\text{terminated})\,Q\!\left(s',\arg\max_{a'}Q(s',a';\theta);\theta^-\right).
+\end{equation}
+式 (6) 与式 (7) 的 $(1-\text{terminated})$ 因子只屏蔽 MDP 终止; \code{truncated=True} 且 \code{terminated=False} 时仍对下一状态自举, 因为时间截断不是任务失败. 单元测试覆盖了四种组合.
+
+\subsection{损失、回放、目标网络与探索}
+
+Huber 损失为
+\begin{equation}
+\mathcal{L}(\theta)=\mathbb{E}_{(s,a,r,s')\sim\mathcal{D}}\left[L_\delta\left(y,Q(s,a;\theta)\right)\right],
+\end{equation}
+\begin{equation}
+L_\delta(y,\hat y)=
+\begin{cases}
+\dfrac{1}{2}(y-\hat y)^2, & |y-\hat y|\le\delta,\\
+\delta\left(|y-\hat y|-\dfrac{1}{2}\delta\right), & \text{otherwise}.
+\end{cases}
+\end{equation}
+$\delta=1$ 与 DQN 原论文将 TD 误差截断到 $[-1,1]$ 的做法对应.
+
+经验回放 $\mathcal{D}$ 存储 $(s,a,r,s',\text{terminated})$, 降低连续样本相关性. 目标网络按固定步数同步:
+\begin{equation}
+\theta^-\leftarrow\theta,\qquad \text{每 }C\text{ 步}.
+\end{equation}
+$\varepsilon$-贪心为
+\begin{equation}
+a_t=
+\begin{cases}
+\text{uniform}(\mathcal{A}), & \text{以概率 }\varepsilon_t,\\
+\arg\max_a Q(s_t,a;\theta), & \text{以概率 }1-\varepsilon_t,
+\end{cases}
+\end{equation}
+其中 $\varepsilon_t$ 在 $N_\varepsilon$ 步内从 $\varepsilon_0$ 线性衰减到 $\varepsilon_{\min}$; 评估时 $\varepsilon=0$. 梯度按范数裁剪:
+\begin{equation}
+g\leftarrow g\cdot\min\left(1,\frac{c}{\|g\|_2}\right).
+\end{equation}
+
+\subsection{训练算法}
+
+\begin{enumerate}[leftmargin=2em]
+\item 初始化在线网络 $Q_\theta$、目标网络 $Q_{\theta^-}$、回放缓冲区 $\mathcal{D}$ 与优化器.
+\item 对每一步: 用 $\varepsilon$-贪心选择动作, 执行环境, 将 $(s,a,r,s',\text{terminated})$ 写入 $\mathcal{D}$.
+\item 预热步数之后: 从 $\mathcal{D}$ 采样批量, 按式 (6) 或 (7) 构造目标, 按式 (8) 与 (11) 计算损失并更新 $\theta$.
+\item 每 $C$ 步按式 (10) 同步目标网络; 每 10000 步在验证集上评估, 更新 \code{best.pt}.
+\item 连续 3 次验证均值不低于 475 且已过 20000 步时早停; 在测试集上评估 \code{best.pt} 与 \code{last.pt}.
+\end{enumerate}
+
+\section{代码结构与算法对应}
+
+\subsection{工程布局}
+
+工程使用 uv flat 布局, 包目录位于仓库根. 运行依赖只有 \code{gymnasium}, \code{numpy}, \code{torch}; 开发依赖为 \code{matplotlib}, \code{pytest}, \code{ruff}. 不引入 \code{stable-baselines3}, \code{pandas}, \code{tensorboard} 或 \code{hydra}.
+
+\begin{table}[H]
+\centering
+\caption{模块职责与公式对应}
+\begin{tabular}{p{0.2\linewidth}p{0.36\linewidth}p{0.34\linewidth}}
+\toprule
+模块 & 职责 & 对应公式或对象 \\
+\midrule
+\code{dqn/envs.py} & 环境契约与终止原因分类 & MDP 转移与终止 \\
+\code{dqn/buffer.py} & 预分配环形回放 & $\mathcal{D}$ \\
+\code{dqn/model.py} & Q 网络 & $Q(s,a;\theta)$ \\
+\code{dqn/agent.py} & 目标值、动作选择、优化步 & 式 (6)--(11) \\
+\code{dqn/train.py} & 训练循环、检查点、早停 & 算法 1 \\
+\code{dqn/rollout.py} & 回合执行与评估统计 & 回报与成功率 \\
+\code{dqn/report.py} & 多种子汇总 & 均值、标准差、满程率 \\
+\code{dqn/plot.py} & 曲线与轨迹图 & 报告图 \\
+\code{baselines/pd.py} & 经典 PD 对照 & 全状态反馈 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{关键代码截图}
+
+图 \ref{fig:agent} 给出 \code{dqn/agent.py} 中目标值与优化步的实现. 式 (6) 与 (7) 的分支对应 \code{double_dqn} 开关; 式 (8) 对应 \code{F.huber_loss}; 式 (11) 对应 \code{clip_grad_norm_}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.82\textheight,keepaspectratio]{agent_target_and_update.png}
+\caption{\code{dqn/agent.py} 的目标值、动作选择与优化步截图}
+\label{fig:agent}
+\end{figure}
+
+图 \ref{fig:buffer} 给出回放缓冲区. 预分配 NumPy 数组以环形游标覆盖最旧样本; \code{sample} 返回的 \code{Batch} 统一转成 \code{torch.Tensor}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth,height=0.82\textheight,keepaspectratio]{buffer_replay.png}
+\caption{\code{dqn/buffer.py} 的回放缓冲区截图}
+\label{fig:buffer}
+\end{figure}
+
+图 \ref{fig:train} 给出训练循环. 每步先采样、再更新, 每 $C$ 步同步目标网络, 每 10000 步评估并写入 CSV; 验证集与测试集种子在配置中分离.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.82\textheight,keepaspectratio]{train_loop.png}
+\caption{\code{dqn/train.py} 的训练循环截图}
+\label{fig:train}
+\end{figure}
+
+图 \ref{fig:env} 给出环境适配器. \code{terminated} 与 \code{truncated} 被显式区分, 终止原因由最终状态分类, 核心训练代码不访问 \code{env.unwrapped}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth,height=0.82\textheight,keepaspectratio]{env_adapter.png}
+\caption{\code{dqn/envs.py} 的环境适配器与终止原因分类截图}
+\label{fig:env}
+\end{figure}
+
+\subsection{复现协议}
+
+每个运行目录包含 \code{config.toml}, \code{metadata.json}, \code{train.csv}, \code{eval.csv}, \code{last.pt}, \code{best.pt}, \code{eval_best.json} 与 \code{summary.json}. \code{metadata.json} 记录 git commit、Python/torch/gymnasium/numpy 版本、设备、线程数、命令与配置哈希. 训练入口拒绝覆盖已有目录, 除非显式 \code{--force}.
+
+验证集与测试集分离: 训练中每 10000 步用验证种子 \code{10000} 起 20 回合选择检查点; 最终报告用测试种子 \code{20000} 起 100 回合. 早停只读取验证集, 测试集不参与任何选择.
+
+\section{调试过程与实验设计}
+
+\subsection{初始问题: 灾难性遗忘}
+
+最初协议固定训练 200000 步, 训练中评估与最终评估共用同一批种子. 单种子结果为 \code{best.pt} 500.0, \code{last.pt} 139.68. 训练中验证均值在 60000 至 150000 步多次达到 500, 但 160000 步后降到约 201, 最终为 139.9. 这不是评估噪声, 而是持续训练后的策略漂移.
+
+该结果暴露两个问题: 第一, 最佳检查点选择与最终报告共用种子会产生选择泄漏; 第二, 固定预算训练到 200000 步会继续遗忘. 因此正式协议改为验证/测试分离并加入早停.
+
+\subsection{控制变量: 学习率}
+
+把学习率从 $10^{-3}$ 降到 $5\times10^{-4}$, 遗忘从约 90000 步推迟到 180000 步, 但没有消除; \code{last.pt} 仍从 500 降到 82.6. 这说明学习率不是唯一原因, 早停是必要协议.
+
+\subsection{完整实验矩阵}
+
+实验采用单因素控制变量. E0 为 5 个种子, 其余配置各 3 个种子. 所有配置的测试集均为 \code{20000} 起 100 回合.
+
+\begin{table}[H]
+\centering
+\caption{实验矩阵汇总}
+\small
+\begin{tabular}{llccc}
+\toprule
+编号 & 配置差异 & 早停步 & \code{best} 均值 & \code{last} 均值 \\
+\midrule
+E0 & 基线, Double DQN & 70k--190k & 500.00 & 500.00 \\
+E1 & \code{double_dqn=false} & 80k--160k & 500.00 & 500.00 \\
+E2 & $\gamma=0.95$ & 无早停 & 498.76 & 82.43 \\
+E3 & 学习率 $10^{-4}$ & 170k--200k & 372.62 & 337.69 \\
+E4 & 学习率 $5\times10^{-4}$ & 90k--190k & 500.00 & 500.00 \\
+E5 & 目标同步 100 & 40k--60k & 499.99 & 500.00 \\
+E6 & 目标同步 1000 & 80k--160k & 500.00 & 500.00 \\
+E7 & $\varepsilon$ 衰减 5000 & 80k--200k & 498.30 & 500.00 \\
+E8 & $\varepsilon$ 衰减 20000 & 130k--200k & 500.00 & 500.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+主要观察:
+
+\begin{enumerate}[leftmargin=2em]
+\item E5 的目标同步间隔 100 最早达标, 40000 至 60000 步; E6 的间隔 1000 与 E0 的 500 接近. 在本任务中缩短目标滞后带来的收益大于目标漂移的代价.
+\item E2 的 $\gamma=0.95$ 能找到好策略, 但保持不住; 验证集从未连续 3 次达标, 所以没有早停. 其有限时域上界从约 99.3 降到约 20, 值函数尺度更小, 对目标噪声更敏感.
+\item E3 的学习率 $10^{-4}$ 在 200000 步预算内欠拟合, 仅 2/3 种子达标.
+\item E7 与 E8 都能达标, 但 E8 的探索更长, 收敛更慢; 10000 是折中.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{compare_target_sync.png}
+\caption{目标同步间隔对验证曲线的影响}
+\label{fig:target}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{compare_gamma.png}
+\caption{$\gamma=0.99$ 与 $\gamma=0.95$ 的验证曲线}
+\label{fig:gamma}
+\end{figure}
+
+\subsection{Double DQN 消融}
+
+关闭 Double DQN 后, 三个种子仍全部达标, 最终性能没有显著差异. 但取每次运行最后 50 个有更新的回合统计:
+\begin{table}[H]
+\centering
+\caption{E0 与 E1 的 Q 值诊断}
+\begin{tabular}{lccc}
+\toprule
+配置 & 种子数 & \code{max\_q} 均值 & \code{max\_q}-\code{mean\_q} \\
+\midrule
+E0 Double DQN & 5 & 89.6 & 6.9 \\
+E1 原生 DQN & 3 & 91.6 & 13.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+原生 DQN 的 $\max$ 同时用于动作选择与评估, 过估计使 Q 值差距更大; 但两者最终都能达到 500, 因此本文只声明机制可见, 不声明最终性能显著改善.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{compare_E0_E1.png}
+\caption{E0 与 E1 的验证曲线}
+\label{fig:double}
+\end{figure}
+
+\section{最终结果}
+
+\subsection{E0 五种子结果}
+
+\begin{table}[H]
+\centering
+\caption{E0 在测试集上的 100 回合结果}
+\begin{tabular}{cccccc}
+\toprule
+种子 & 早停步 & \code{best} 均值 & \code{last} 均值 & 满程率 & 成功率 \\
+\midrule
+0 & 80000 & 500.0 & 500.0 & 1.00 & 1.00 \\
+1 & 130000 & 500.0 & 500.0 & 1.00 & 1.00 \\
+2 & 120000 & 500.0 & 500.0 & 1.00 & 1.00 \\
+3 & 70000 & 500.0 & 500.0 & 1.00 & 1.00 \\
+4 & 190000 & 500.0 & 500.0 & 1.00 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+5 个种子的聚合均值为 500.0, 标准差 0.0, 满程率 1.00. 因为早停阻止了继续训练, \code{last.pt} 与 \code{best.pt} 都为 500.0; 这与旧协议的对比说明遗忘是训练时长问题.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{learning_curve.png}
+\caption{E0 seed 0 的验证与测试回报曲线}
+\label{fig:curve}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{q_stats.png}
+\caption{E0 seed 0 的 Huber 损失、Q 值与梯度范数}
+\label{fig:qstats}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{trajectory.png}
+\caption{E0 的一回合轨迹: 小车位置与杆角}
+\label{fig:traj}
+\end{figure}
+
+\subsection{PD 基线}
+
+PD 控制律为
+\begin{equation}
+u=k_\theta\theta+k_{\dot\theta}\dot{\theta}+k_x x+k_{\dot x}\dot{x},\qquad
+a=\mathbb{1}[u>0],
+\end{equation}
+取 $k_\theta=1.0$, $k_{\dot\theta}=0.1$, $k_x=0.05$, $k_{\dot x}=0.05$. 参数在验证种子集上确认后冻结, 在相同测试集上评估 100 回合, 均值为 500.0, 标准差 0.0, 满程率 1.00.
+
+\begin{table}[H]
+\centering
+\caption{DQN 与 PD 基线}
+\begin{tabular}{lccc}
+\toprule
+控制器 & 训练步数 & 测试均值 & 成功率 \\
+\midrule
+E0 Double DQN & 70k--190k & 500.00 & 1.00 \\
+PD & 0 & 500.00 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+该结果说明 CartPole 的全状态反馈本身很容易. DQN 没有超过 PD, 其价值在于不依赖已知模型与手工增益. 报告不把 500 解释为 DQN 优于经典控制.
+
+\section{自我评估与局限}
+
+\subsection{达到的目标}
+
+\begin{enumerate}[leftmargin=2em]
+\item 算法原理: 从 MDP、贝尔曼方程到 Double DQN、Huber、回放、目标网络与探索, 公式与代码逐项对应.
+\item 代码对应: 关键函数有单元测试; 报告中给出目标值、回放、训练循环与环境适配器的代码截图.
+\item 调试过程: 记录灾难性遗忘、学习率控制变量、验证/测试分离、早停、Q 值过估计与目标同步扫描.
+\item 最终效果: 5 个种子全部达到 500, 并有轨迹与 Q 值诊断.
+\end{enumerate}
+
+\subsection{未达到或不应宣称的内容}
+
+\begin{enumerate}[leftmargin=2em]
+\item CartPole 是低维、无摩擦、单轴的简化任务; 结论不能直接迁移到双驱平衡车的耦合动力学.
+\item Double DQN 在本任务上没有显著提升最终性能; 只能说明过估计机制在 Q 值统计中可见.
+\item PD 基线同样达到 500; 不能宣称学习控制优于经典控制.
+\item 默认 CPU 训练; CUDA 结果不承诺逐位复现.
+\item 475 是社区约定, 不是 Gymnasium 官方判据.
+\end{enumerate}
+
+\subsection{后续工作}
+
+双驱平衡车的参数自整定已在 \code{tuning/} 中保留非主线接口: 参数与 \code{FishBotCtrl_ESP32} 的 \code{UPRIGHT_KP}、\code{UPRIGHT_KD}、\code{SPEED_KP}、\code{SPEED_KI}、\code{TURN_KP}、\code{TURN_KD} 对齐; \code{PlantBackend} 定义仿真或硬件在环后端; \code{rollout_cost} 定义式 (12) 的代价. 当前固件缺少运行期增益写入与姿态遥测, 因此该接口只做契约, 不承诺直接上机调参.
+
+\section{结论}
+
+本文完成了 CartPole 上的 Double DQN 端到端实现与可复现实验. 5 个种子的测试均值均为 500.0. 实验表明: 早停与验证/测试分离是必要协议; 目标同步 100 收敛最快; $\gamma=0.95$ 稳定性差; 学习率 $10^{-4}$ 欠拟合; Double DQN 的过估计机制可见但最终性能无显著差异. PD 基线同样达到 500, 说明该任务的经典控制上限容易达到. 这些结论为后续双驱平衡车的参数自整定提供了可复用的实验骨架与明确的边界.
+
+\begin{thebibliography}{99}
+\bibitem{mnih2015} Mnih V, Kavukcuoglu K, Silver D, et al. Human-level control through deep reinforcement learning. Nature, 2015. \url{https://doi.org/10.1038/nature14236}
+\bibitem{barto1983} Barto A G, Sutton R S, Anderson C W. Neuronlike adaptive elements that can solve difficult learning control problems. IEEE Transactions on Systems, Man, and Cybernetics, 1983. \url{https://doi.org/10.1109/TSMC.1983.6313077}
+\bibitem{sutton2018} Sutton R S, Barto A G. Reinforcement Learning: An Introduction. 2nd ed. MIT Press, 2018. \url{http://incompleteideas.net/book/the-book-2nd.html}
+\bibitem{mnih2013} Mnih V, Kavukcuoglu K, Silver D, et al. Playing Atari with Deep Reinforcement Learning. arXiv:1312.5602, 2013. \url{https://arxiv.org/abs/1312.5602}
+\bibitem{vanhasselt2016} van Hasselt H, Guez A, Silver D. Deep Reinforcement Learning with Double Q-Learning. AAAI, 2016. \url{https://arxiv.org/abs/1509.06461}
+\bibitem{gymnasium} Gymnasium Documentation. \url{https://gymnasium.farama.org/}
+\bibitem{cartpole} Gymnasium. Cart Pole. 访问日期 2026-11-28. \url{https://gymnasium.farama.org/environments/classic_control/cart_pole/}
+\bibitem{kingma2015} Kingma D P, Ba J. Adam: A Method for Stochastic Optimization. ICLR, 2015. \url{https://arxiv.org/abs/1412.6980}
+\bibitem{huber1964} Huber P J. Robust Estimation of a Location Parameter. Annals of Mathematical Statistics, 1964. \url{https://doi.org/10.1214/aoms/1177703732}
+\bibitem{gymwiki} OpenAI Gym Wiki. Table of environments. 访问日期 2026-11-28. \url{https://github.com/openai/gym/wiki/Table-of-environments}
+\end{thebibliography}
+
+\end{document}
