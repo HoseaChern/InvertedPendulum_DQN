@@ -13,6 +13,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "matplotlib",
+    "pillow>=13.0.0",
     "pytest",
     "ruff",
 ]
@@ -43,7 +44,7 @@ select = ["E", "F", "I", "N", "W", "UP", "B", "C4", "SIM"]
 ignore = ["E501", "N812"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["dqn", "tuning"]
+known-first-party = ["baselines", "dqn", "tuning"]
 
 [tool.ruff.format]
 quote-style = "double"
