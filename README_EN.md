@@ -2,6 +2,8 @@
 
 [中文](README.md) | English
 
+Repository: <https://github.com/HoseaChern/InvertedPendulum_DQN>
+
 A from-scratch DQN implementation on `gymnasium`'s `CartPole-v1`, with reproducible training, evaluation, analysis and report material. The code is organised around formulas: each algorithm module maps to the Bellman optimality equation, TD target, Huber loss, replay, or target network.
 
 ## Status

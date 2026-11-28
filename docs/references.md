@@ -30,6 +30,8 @@
 
 [14] HoseaChern. YuxiangROS-PIO-learning: ESP32-S3 two-wheel self-balancing firmware. GitHub, commit 595b292, 2026. <https://github.com/HoseaChern/YuxiangROS-PIO-learning>
 
+[15] HoseaChern. InvertedPendulum_DQN: Double DQN CartPole control with reproducible experiments. GitHub, 2026. 访问日期 2026-11-28. <https://github.com/HoseaChern/InvertedPendulum_DQN>
+
 ## 说明
 
 1. 475 分判据来自 [11] 的社区约定, 不是 Gymnasium 官方文档 [7] 的结论. 官方文档给出最大回报 500 与奖励定义.

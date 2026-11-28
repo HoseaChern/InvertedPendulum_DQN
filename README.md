@@ -2,6 +2,8 @@
 
 [English](README_EN.md) | 中文
 
+仓库: <https://github.com/HoseaChern/InvertedPendulum_DQN>
+
 在 `gymnasium` 的 `CartPole-v1` 上从零实现 DQN, 交付可复现的训练、评估与报告素材. 代码以公式为主线: 每个算法模块对应贝尔曼最优方程、TD 目标、Huber 损失、经验回放与目标网络中的一项.
 
 ## 当前状态
