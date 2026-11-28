@@ -1,1 +1,12 @@
+# LaTeX 构建产物
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.xdv
+*.out
+*.toc
+*.synctex.gz
+
+# 提交版: 含真实姓名与学号, 不入库
 report_secrets*

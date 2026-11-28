@@ -20,21 +20,6 @@ experiments/run/*
 *.pt
 *.pth
 
-# LaTeX build artifacts
-docs/report/*.aux
-docs/report/*.log
-docs/report/*.fls
-docs/report/*.fdb_latexmk
-docs/report/*.xdv
-docs/report/*.out
-docs/report/*.toc
-docs/report/*.synctex.gz
-
-# Submission copy with real author information
-docs/report/report_secrets.tex
-
 # Editor and OS files
 .vscode/
 .DS_Store
-
-docs/report/report_secrets.pdf
