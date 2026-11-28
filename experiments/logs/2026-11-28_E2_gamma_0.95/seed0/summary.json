@@ -1,0 +1,70 @@
+{
+  "best_eval": {
+    "stats": {
+      "episodes": 20,
+      "full_horizon_rate": 1.0,
+      "maximum": 500.0,
+      "mean": 500.0,
+      "median": 500.0,
+      "minimum": 500.0,
+      "std": 0.0,
+      "success_rate": 1.0,
+      "termination_counts": {
+        "angle": 0,
+        "angle_and_position": 0,
+        "none": 0,
+        "position": 0,
+        "time_limit": 20
+      },
+      "truncated_count": 20
+    },
+    "step": 140000
+  },
+  "best_test": {
+    "episodes": 100,
+    "full_horizon_rate": 1.0,
+    "maximum": 500.0,
+    "mean": 500.0,
+    "median": 500.0,
+    "minimum": 500.0,
+    "std": 0.0,
+    "success_rate": 1.0,
+    "termination_counts": {
+      "angle": 0,
+      "angle_and_position": 0,
+      "none": 0,
+      "position": 0,
+      "time_limit": 100
+    },
+    "truncated_count": 100
+  },
+  "duration_s": 113.296328,
+  "final_eval": {
+    "episodes": 100,
+    "full_horizon_rate": 0.0,
+    "maximum": 417.0,
+    "mean": 213.72,
+    "median": 207.5,
+    "minimum": 154.0,
+    "std": 56.792795317716134,
+    "success_rate": 0.0,
+    "termination_counts": {
+      "angle": 0,
+      "angle_and_position": 0,
+      "none": 0,
+      "position": 100,
+      "time_limit": 0
+    },
+    "truncated_count": 0
+  },
+  "planned_steps": 200000,
+  "stopped_early": false,
+  "termination_counts": {
+    "angle": 0,
+    "angle_and_position": 0,
+    "none": 0,
+    "position": 100,
+    "time_limit": 0
+  },
+  "total_steps": 200000
+}

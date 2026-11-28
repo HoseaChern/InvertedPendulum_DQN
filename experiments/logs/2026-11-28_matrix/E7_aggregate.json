@@ -1,0 +1,25 @@
+{
+  "best": {
+    "full_horizon_rate": 0.99,
+    "max": 500.0,
+    "mean": 498.30333333333334,
+    "min": 494.91,
+    "n": 3,
+    "std": 2.3994490108263395,
+    "success_rate": 0.99
+  },
+  "last": {
+    "full_horizon_rate": 1.0,
+    "max": 500.0,
+    "mean": 500.0,
+    "min": 500.0,
+    "n": 3,
+    "std": 0.0,
+    "success_rate": 1.0
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ]
+}

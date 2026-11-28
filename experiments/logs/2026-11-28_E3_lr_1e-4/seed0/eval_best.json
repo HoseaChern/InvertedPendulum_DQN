@@ -1,0 +1,823 @@
+{
+  "checkpoint": "best.pt",
+  "records": [
+    {
+      "length": 160,
+      "reason": "angle",
+      "return": 160.0,
+      "seed": 20000,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 69,
+      "reason": "angle",
+      "return": 69.0,
+      "seed": 20001,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 66,
+      "reason": "angle",
+      "return": 66.0,
+      "seed": 20002,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 65,
+      "reason": "angle",
+      "return": 65.0,
+      "seed": 20003,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 144,
+      "reason": "angle",
+      "return": 144.0,
+      "seed": 20004,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 65,
+      "reason": "angle",
+      "return": 65.0,
+      "seed": 20005,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 221,
+      "reason": "angle",
+      "return": 221.0,
+      "seed": 20006,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 53,
+      "reason": "angle",
+      "return": 53.0,
+      "seed": 20007,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 57,
+      "reason": "angle",
+      "return": 57.0,
+      "seed": 20008,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 95,
+      "reason": "angle",
+      "return": 95.0,
+      "seed": 20009,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 59,
+      "reason": "angle",
+      "return": 59.0,
+      "seed": 20010,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 109,
+      "reason": "angle",
+      "return": 109.0,
+      "seed": 20011,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 235,
+      "reason": "angle",
+      "return": 235.0,
+      "seed": 20012,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 158,
+      "reason": "angle",
+      "return": 158.0,
+      "seed": 20013,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 89,
+      "reason": "angle",
+      "return": 89.0,
+      "seed": 20014,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 158,
+      "reason": "angle",
+      "return": 158.0,
+      "seed": 20015,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 72,
+      "reason": "angle",
+      "return": 72.0,
+      "seed": 20016,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 71,
+      "reason": "angle",
+      "return": 71.0,
+      "seed": 20017,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 84,
+      "reason": "angle",
+      "return": 84.0,
+      "seed": 20018,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 114,
+      "reason": "angle",
+      "return": 114.0,
+      "seed": 20019,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 97,
+      "reason": "angle",
+      "return": 97.0,
+      "seed": 20020,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 381,
+      "reason": "angle",
+      "return": 381.0,
+      "seed": 20021,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 95,
+      "reason": "angle",
+      "return": 95.0,
+      "seed": 20022,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 70,
+      "reason": "angle",
+      "return": 70.0,
+      "seed": 20023,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 154,
+      "reason": "angle",
+      "return": 154.0,
+      "seed": 20024,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 95,
+      "reason": "angle",
+      "return": 95.0,
+      "seed": 20025,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 310,
+      "reason": "angle",
+      "return": 310.0,
+      "seed": 20026,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 146,
+      "reason": "angle",
+      "return": 146.0,
+      "seed": 20027,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 78,
+      "reason": "angle",
+      "return": 78.0,
+      "seed": 20028,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 313,
+      "reason": "angle",
+      "return": 313.0,
+      "seed": 20029,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 67,
+      "reason": "angle",
+      "return": 67.0,
+      "seed": 20030,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 57,
+      "reason": "angle",
+      "return": 57.0,
+      "seed": 20031,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 97,
+      "reason": "angle",
+      "return": 97.0,
+      "seed": 20032,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 89,
+      "reason": "angle",
+      "return": 89.0,
+      "seed": 20033,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 219,
+      "reason": "angle",
+      "return": 219.0,
+      "seed": 20034,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 123,
+      "reason": "angle",
+      "return": 123.0,
+      "seed": 20035,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 69,
+      "reason": "angle",
+      "return": 69.0,
+      "seed": 20036,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 61,
+      "reason": "angle",
+      "return": 61.0,
+      "seed": 20037,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 69,
+      "reason": "angle",
+      "return": 69.0,
+      "seed": 20038,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 62,
+      "reason": "angle",
+      "return": 62.0,
+      "seed": 20039,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 151,
+      "reason": "angle",
+      "return": 151.0,
+      "seed": 20040,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 89,
+      "reason": "angle",
+      "return": 89.0,
+      "seed": 20041,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 71,
+      "reason": "angle",
+      "return": 71.0,
+      "seed": 20042,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 146,
+      "reason": "angle",
+      "return": 146.0,
+      "seed": 20043,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 63,
+      "reason": "angle",
+      "return": 63.0,
+      "seed": 20044,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 70,
+      "reason": "angle",
+      "return": 70.0,
+      "seed": 20045,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 79,
+      "reason": "angle",
+      "return": 79.0,
+      "seed": 20046,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 160,
+      "reason": "angle",
+      "return": 160.0,
+      "seed": 20047,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 60,
+      "reason": "angle",
+      "return": 60.0,
+      "seed": 20048,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 180,
+      "reason": "angle",
+      "return": 180.0,
+      "seed": 20049,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 89,
+      "reason": "angle",
+      "return": 89.0,
+      "seed": 20050,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 263,
+      "reason": "angle",
+      "return": 263.0,
+      "seed": 20051,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 57,
+      "reason": "angle",
+      "return": 57.0,
+      "seed": 20052,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 71,
+      "reason": "angle",
+      "return": 71.0,
+      "seed": 20053,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 61,
+      "reason": "angle",
+      "return": 61.0,
+      "seed": 20054,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 97,
+      "reason": "angle",
+      "return": 97.0,
+      "seed": 20055,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 94,
+      "reason": "angle",
+      "return": 94.0,
+      "seed": 20056,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 63,
+      "reason": "angle",
+      "return": 63.0,
+      "seed": 20057,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 95,
+      "reason": "angle",
+      "return": 95.0,
+      "seed": 20058,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 330,
+      "reason": "angle",
+      "return": 330.0,
+      "seed": 20059,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 172,
+      "reason": "angle",
+      "return": 172.0,
+      "seed": 20060,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 65,
+      "reason": "angle",
+      "return": 65.0,
+      "seed": 20061,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 66,
+      "reason": "angle",
+      "return": 66.0,
+      "seed": 20062,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 53,
+      "reason": "angle",
+      "return": 53.0,
+      "seed": 20063,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 84,
+      "reason": "angle",
+      "return": 84.0,
+      "seed": 20064,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 168,
+      "reason": "angle",
+      "return": 168.0,
+      "seed": 20065,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 55,
+      "reason": "angle",
+      "return": 55.0,
+      "seed": 20066,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 169,
+      "reason": "angle",
+      "return": 169.0,
+      "seed": 20067,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 117,
+      "reason": "angle",
+      "return": 117.0,
+      "seed": 20068,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 89,
+      "reason": "angle",
+      "return": 89.0,
+      "seed": 20069,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 77,
+      "reason": "angle",
+      "return": 77.0,
+      "seed": 20070,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 179,
+      "reason": "angle",
+      "return": 179.0,
+      "seed": 20071,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 71,
+      "reason": "angle",
+      "return": 71.0,
+      "seed": 20072,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 210,
+      "reason": "angle",
+      "return": 210.0,
+      "seed": 20073,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 113,
+      "reason": "angle",
+      "return": 113.0,
+      "seed": 20074,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 129,
+      "reason": "angle",
+      "return": 129.0,
+      "seed": 20075,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 85,
+      "reason": "angle",
+      "return": 85.0,
+      "seed": 20076,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 70,
+      "reason": "angle",
+      "return": 70.0,
+      "seed": 20077,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 63,
+      "reason": "angle",
+      "return": 63.0,
+      "seed": 20078,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 192,
+      "reason": "angle",
+      "return": 192.0,
+      "seed": 20079,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 63,
+      "reason": "angle",
+      "return": 63.0,
+      "seed": 20080,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 166,
+      "reason": "angle",
+      "return": 166.0,
+      "seed": 20081,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 78,
+      "reason": "angle",
+      "return": 78.0,
+      "seed": 20082,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 282,
+      "reason": "angle",
+      "return": 282.0,
+      "seed": 20083,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 68,
+      "reason": "angle",
+      "return": 68.0,
+      "seed": 20084,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 109,
+      "reason": "angle",
+      "return": 109.0,
+      "seed": 20085,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 65,
+      "reason": "angle",
+      "return": 65.0,
+      "seed": 20086,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 67,
+      "reason": "angle",
+      "return": 67.0,
+      "seed": 20087,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 144,
+      "reason": "angle",
+      "return": 144.0,
+      "seed": 20088,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 176,
+      "reason": "angle",
+      "return": 176.0,
+      "seed": 20089,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 93,
+      "reason": "angle",
+      "return": 93.0,
+      "seed": 20090,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 65,
+      "reason": "angle",
+      "return": 65.0,
+      "seed": 20091,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 164,
+      "reason": "angle",
+      "return": 164.0,
+      "seed": 20092,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 421,
+      "reason": "angle",
+      "return": 421.0,
+      "seed": 20093,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 109,
+      "reason": "angle",
+      "return": 109.0,
+      "seed": 20094,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 74,
+      "reason": "angle",
+      "return": 74.0,
+      "seed": 20095,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 69,
+      "reason": "angle",
+      "return": 69.0,
+      "seed": 20096,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 134,
+      "reason": "angle",
+      "return": 134.0,
+      "seed": 20097,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 61,
+      "reason": "angle",
+      "return": 61.0,
+      "seed": 20098,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "length": 67,
+      "reason": "angle",
+      "return": 67.0,
+      "seed": 20099,
+      "terminated": true,
+      "truncated": false
+    }
+  ],
+  "stats": {
+    "episodes": 100,
+    "full_horizon_rate": 0.0,
+    "maximum": 421.0,
+    "mean": 117.87,
+    "median": 89.0,
+    "minimum": 53.0,
+    "std": 73.92383309866987,
+    "success_rate": 0.0,
+    "termination_counts": {
+      "angle": 100,
+      "angle_and_position": 0,
+      "none": 0,
+      "position": 0,
+      "time_limit": 0
+    },
+    "truncated_count": 0
+  }
+}

@@ -1,0 +1,37 @@
+[run]
+name = "target_100"
+seed = 2
+device = "cpu"
+
+[env]
+id = "CartPole-v1"
+
+[agent]
+gamma = 0.99
+lr = 0.001
+batch_size = 64
+buffer_size = 50000
+warmup_steps = 1000
+target_update_interval = 100
+double_dqn = true
+huber_delta = 1.0
+grad_clip_norm = 10.0
+hidden_dim = 128
+
+[exploration]
+eps_start = 1.0
+eps_end = 0.01
+eps_decay_steps = 10000
+
+[train]
+total_steps = 200000
+eval_interval = 10000
+eval_episodes = 20
+success_threshold = 475.0
+early_stop_patience = 3
+early_stop_min_steps = 20000
+
+[eval]
+episodes = 100
+validation_seed_base = 10000
+test_seed_base = 20000

@@ -1,0 +1,7 @@
+seed,checkpoint,total_steps,stopped_early,mean,std,median,min,max,full_horizon_rate,success_rate,angle,position,angle_and_position,time_limit,truncated_count
+0,best,90000,True,500.0,0.0,500.0,500.0,500.0,1.0,1.0,0,0,0,100,100
+0,last,90000,True,500.0,0.0,500.0,500.0,500.0,1.0,1.0,0,0,0,100,100
+1,best,160000,True,500.0,0.0,500.0,500.0,500.0,1.0,1.0,0,0,0,100,100
+1,last,160000,True,500.0,0.0,500.0,500.0,500.0,1.0,1.0,0,0,0,100,100
+2,best,80000,True,500.0,0.0,500.0,500.0,500.0,1.0,1.0,0,0,0,100,100
+2,last,80000,True,500.0,0.0,500.0,500.0,500.0,1.0,1.0,0,0,0,100,100

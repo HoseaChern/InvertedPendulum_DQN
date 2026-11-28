@@ -1,0 +1,50 @@
+{
+  "best_eval": {
+    "stats": {
+      "episodes": 20,
+      "full_horizon_rate": 1.0,
+      "maximum": 500.0,
+      "mean": 500.0,
+      "median": 500.0,
+      "minimum": 500.0,
+      "std": 0.0,
+      "success_rate": 1.0,
+      "termination_counts": {
+        "angle": 0,
+        "angle_and_position": 0,
+        "none": 0,
+        "position": 0,
+        "time_limit": 0
+      },
+      "truncated_count": 20
+    },
+    "step": 60000
+  },
+  "duration_s": 116.492969,
+  "final_eval": {
+    "episodes": 100,
+    "full_horizon_rate": 0.0,
+    "maximum": 145.0,
+    "mean": 139.68,
+    "median": 140.0,
+    "minimum": 135.0,
+    "std": 2.2973027662891976,
+    "success_rate": 0.0,
+    "termination_counts": {
+      "angle": 0,
+      "angle_and_position": 0,
+      "none": 0,
+      "position": 100,
+      "time_limit": 0
+    },
+    "truncated_count": 0
+  },
+  "termination_counts": {
+    "angle": 0,
+    "angle_and_position": 0,
+    "none": 0,
+    "position": 100,
+    "time_limit": 0
+  },
+  "total_steps": 200000
+}

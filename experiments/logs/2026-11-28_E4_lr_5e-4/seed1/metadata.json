@@ -1,0 +1,16 @@
+{
+  "command": "/home/changli/Documents/InvertedPendulum_DQN/.venv/bin/python /home/changli/Documents/InvertedPendulum_DQN/dqn/train.py --config configs/sweep/lr_5e-4.toml --seed 1 --force",
+  "config_sha256": "c56e96378538b8034e4b4d0b71d7d5ca5387257301d43902042b38e8ee82215b",
+  "device": "cpu",
+  "duration_s": 111.993951,
+  "finished_at": "2026-11-28T07:42:59.617235+00:00",
+  "git_commit": "unknown",
+  "git_dirty": true,
+  "gymnasium": "1.4.0",
+  "numpy": "2.5.5",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "python": "3.12.13",
+  "started_at": "2026-11-28T07:41:07.623284+00:00",
+  "torch": "2.11.0+cu128",
+  "torch_threads": 14
+}
