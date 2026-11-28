@@ -1,0 +1,25 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Ruff and pytest caches
+.ruff_cache/
+.pytest_cache/
+
+# Training outputs (reproducible artifacts are archived under experiments/logs)
+runs/
+experiments/run/*
+!experiments/run/.gitkeep
+*.pt
+*.pth
+
+# Editor and OS files
+.vscode/
+.DS_Store
