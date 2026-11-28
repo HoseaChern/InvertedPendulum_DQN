@@ -1,0 +1,6 @@
+run:
+  name: lr_1e-4
+  seed: 0
+  device: cpu
+agent:
+  lr: 0.0001

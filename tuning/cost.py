@@ -1,4 +1,4 @@
-"""Rollout cost for gain tuning, equation (12) of docs/fishbot-extension.md."""
+"""增益整定的 rollout 代价, 对应 docs/fishbot-extension.md 式 (12)."""
 
 from __future__ import annotations
 

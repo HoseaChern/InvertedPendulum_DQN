@@ -1,8 +1,7 @@
-"""Generic rollout and evaluation helpers.
+"""通用回合执行与评估工具.
 
-These functions are policy-agnostic: DQN passes an argmax policy, while the
-future parameter-tuning package can pass a controller rollout.  Keeping them
-separate from ``dqn.agent`` is what makes the evaluation layer reusable.
+这些函数与策略无关: DQN 传入 argmax 策略, 未来的参数自整定包可以传入控制器
+rollout. 与 ``dqn.core.agent`` 分离, 使评估层可以复用.
 """
 
 from __future__ import annotations

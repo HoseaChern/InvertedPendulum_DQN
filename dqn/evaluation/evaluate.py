@@ -1,8 +1,7 @@
-"""Standalone evaluation entry point.
+"""独立评估入口.
 
-Evaluation loads only the configuration snapshot and a checkpoint; it never
-restores the optimizer or the training environment.  This is what makes the
-reported numbers reproducible from a single ``best.pt``.
+评估只读取配置快照与检查点, 不恢复优化器或训练环境, 因此报告中的数字可以由
+单个 ``best.pt`` 复现.
 """
 
 from __future__ import annotations
@@ -14,11 +13,11 @@ from pathlib import Path
 import torch
 
 from dqn.config import config_sha256, load_config
+from dqn.core.model import QNetwork
 from dqn.envs import CartPoleAdapter
-from dqn.model import QNetwork
-from dqn.rollout import EvalResult, evaluate_policy
 from dqn.runtime import resolve_device, write_json
-from dqn.train import greedy_policy
+from dqn.training.rollout import EvalResult, evaluate_policy
+from dqn.training.train import greedy_policy
 
 
 def load_model(
@@ -26,7 +25,7 @@ def load_model(
     checkpoint: str = "best.pt",
     device_name: str | None = None,
 ) -> tuple[QNetwork, dict, torch.device]:
-    cfg = load_config(run_dir / "config.toml")
+    cfg = load_config(run_dir / "config.yaml")
     device = resolve_device(device_name or cfg.run.device)
     payload = torch.load(run_dir / checkpoint, map_location=device, weights_only=True)
 
@@ -35,7 +34,7 @@ def load_model(
     if actual_hash != expected_hash:
         raise ValueError(
             f"config hash mismatch: run={actual_hash} snapshot={expected_hash}; "
-            "evaluate with the config.toml saved next to the checkpoint"
+            "evaluate with the config.yaml saved next to the checkpoint"
         )
 
     net = QNetwork(obs_dim=4, n_actions=2, hidden_dim=cfg.agent.hidden_dim).to(device)

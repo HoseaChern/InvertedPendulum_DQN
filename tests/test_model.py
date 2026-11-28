@@ -1,6 +1,6 @@
 import torch
 
-from dqn.model import QNetwork
+from dqn.core.model import QNetwork
 
 
 def test_output_shape() -> None:

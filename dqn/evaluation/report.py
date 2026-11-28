@@ -1,7 +1,6 @@
-"""Aggregate multiple seed runs into a CSV table and a JSON summary.
+"""把多个种子的运行结果汇总为 CSV 表与 JSON 摘要.
 
-This is the only place where cross-seed statistics are computed; per-run
-numbers stay in each ``summary.json``.
+跨种子统计只在这里计算; 单次运行的数值仍保存在各自的 ``summary.json``.
 """
 
 from __future__ import annotations
@@ -92,7 +91,7 @@ def main(argv: list[str] | None = None) -> None:
 
     rows = collect(args.runs)
     args.output.mkdir(parents=True, exist_ok=True)
-    with (args.output / "runs.csv").open("w", newline="", encoding="utf-8") as fh:
+    with (args.output / "seeds.csv").open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=FIELDS)
         writer.writeheader()
         writer.writerows(rows)

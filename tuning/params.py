@@ -1,8 +1,8 @@
-"""FishBot gain vector and its bounds.
+"""FishBot 增益向量及其边界.
 
-The fields and units mirror ``FishBotCtrl_ESP32/include/RobotConfig/config.example.h``.
-This package is not imported by ``dqn``; it exists so that a future tuner starts
-from the real firmware parameters instead of an invented abstraction.
+字段与单位对齐 ``FishBotCtrl_ESP32/include/RobotConfig/config.example.h``.
+本包不被 ``dqn`` 导入; 它的作用是让未来的调参器从真实固件参数出发, 而不是
+虚构一套抽象.
 """
 
 from __future__ import annotations

@@ -1,1 +1,1 @@
-"""Non-mainline interface for two-wheel balancing-car gain tuning."""
+"""双驱平衡车增益整定的非主线接口."""

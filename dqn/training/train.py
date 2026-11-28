@@ -1,9 +1,7 @@
-"""Training entry point.
+"""训练入口.
 
-The loop implements the sampling and update order of docs/design.md:
-collect one transition, push it into replay, then take one gradient step after
-warmup.  Evaluation uses a separate environment so the training RNG stream is
-not disturbed.
+按 docs/design.md 的顺序实现采样与更新: 收集一个转移, 写入回放, 预热结束后
+执行一次梯度步. 评估使用独立环境, 避免扰动训练的随机数流.
 """
 
 from __future__ import annotations
@@ -18,12 +16,11 @@ import numpy as np
 import torch
 from torch import nn
 
-from dqn.agent import epsilon_by_step, optimize_model, select_action, sync_target
-from dqn.buffer import ReplayBuffer
 from dqn.config import Config, load_config, save_config, with_overrides
+from dqn.core.agent import epsilon_by_step, optimize_model, select_action, sync_target
+from dqn.core.buffer import ReplayBuffer
+from dqn.core.model import QNetwork
 from dqn.envs import CartPoleAdapter, TerminationReason
-from dqn.model import QNetwork
-from dqn.rollout import EvalResult, evaluate_policy
 from dqn.runtime import (
     collect_metadata,
     command_line,
@@ -32,6 +29,7 @@ from dqn.runtime import (
     utc_now,
     write_json,
 )
+from dqn.training.rollout import EvalResult, evaluate_policy
 
 TRAIN_FIELDS = [
     "step",
@@ -92,12 +90,12 @@ def _format(value: float | None) -> str:
     return "" if value is None else f"{value:.10g}"
 
 
-def train(cfg: Config, *, output_root: Path = Path("runs"), force: bool = False) -> Path:
+def train(cfg: Config, *, output_root: Path = Path("out"), force: bool = False) -> Path:
     from dqn.config import config_sha256
 
     started_at = utc_now()
     run_dir = _prepare_run_dir(output_root, cfg, force=force)
-    save_config(run_dir / "config.toml", cfg)
+    save_config(run_dir / "config.yaml", cfg)
 
     device = resolve_device(cfg.run.device)
     rng = set_global_seeds(cfg.run.seed)
@@ -110,6 +108,9 @@ def train(cfg: Config, *, output_root: Path = Path("runs"), force: bool = False)
     target.eval()
     optimizer = torch.optim.Adam(online.parameters(), lr=cfg.agent.lr)
     buffer = ReplayBuffer(cfg.agent.buffer_size, env.obs_dim)
+    checkpoint_dir = run_dir / "checkpoints"
+    if cfg.train.checkpoint_interval > 0:
+        checkpoint_dir.mkdir(exist_ok=True)
 
     metadata_path = run_dir / "metadata.json"
     write_json(
@@ -206,6 +207,16 @@ def train(cfg: Config, *, output_root: Path = Path("runs"), force: bool = False)
                 update_count += 1
                 if step % cfg.agent.target_update_interval == 0:
                     sync_target(online, target)
+
+            if cfg.train.checkpoint_interval > 0 and step % cfg.train.checkpoint_interval == 0:
+                _save_checkpoint(
+                    checkpoint_dir / f"step_{step:06d}.pt",
+                    online,
+                    target,
+                    optimizer,
+                    step=step,
+                    config_hash=config_sha256(cfg),
+                )
 
             if step % cfg.train.eval_interval == 0:
                 online.eval()
@@ -368,7 +379,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--name", type=str, default=None)
     parser.add_argument("--total-steps", type=int, default=None)
     parser.add_argument("--eval-interval", type=int, default=None)
-    parser.add_argument("--output-root", type=Path, default=Path("runs"))
+    parser.add_argument("--output-root", type=Path, default=Path("out"))
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args(argv)
 

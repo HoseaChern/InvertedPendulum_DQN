@@ -1,0 +1,6 @@
+run:
+  name: target_1000
+  seed: 0
+  device: cpu
+agent:
+  target_update_interval: 1000

@@ -1,8 +1,8 @@
 from pathlib import Path
 
 from dqn.config import config_from_dict
-from dqn.evaluate import evaluate_run
-from dqn.train import train
+from dqn.evaluation.evaluate import evaluate_run
+from dqn.training.train import train
 
 
 def test_smoke_training_and_checkpoint(tmp_path: Path) -> None:
@@ -30,7 +30,7 @@ def test_smoke_training_and_checkpoint(tmp_path: Path) -> None:
     run_dir = train(cfg, output_root=tmp_path)
 
     for name in [
-        "config.toml",
+        "config.yaml",
         "metadata.json",
         "train.csv",
         "eval.csv",

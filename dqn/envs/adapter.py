@@ -1,9 +1,7 @@
-"""Environment contract and CartPole adapter.
+"""环境契约与 CartPole 适配器.
 
-The adapter is the only place that knows about Gymnasium's ``terminated`` /
-``truncated`` distinction and the physical thresholds used to classify a
-failure.  The training code consumes ``StepResult`` and never touches
-``env.unwrapped``.
+适配器是唯一了解 Gymnasium ``terminated`` / ``truncated`` 区别以及失败分类
+物理阈值的地方. 训练代码只消费 ``StepResult``, 不访问 ``env.unwrapped``.
 """
 
 from __future__ import annotations

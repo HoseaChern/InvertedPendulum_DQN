@@ -1,7 +1,7 @@
-"""Report figures from training artifacts.
+"""由训练产物生成报告图.
 
-Plotting is a functional layer, not part of the algorithm core.  It reads only
-CSV/checkpoint files, so figures can be regenerated without retraining.
+绘图是功能层, 不属于算法核心; 只读取 CSV 与检查点, 因此无需重新训练即可
+重绘图形.
 """
 
 from __future__ import annotations
@@ -18,9 +18,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 from dqn.envs import CartPoleAdapter  # noqa: E402
-from dqn.evaluate import load_model  # noqa: E402
-from dqn.rollout import run_episode  # noqa: E402
-from dqn.train import greedy_policy  # noqa: E402
+from dqn.evaluation.evaluate import load_model  # noqa: E402
+from dqn.training.rollout import run_episode  # noqa: E402
+from dqn.training.train import greedy_policy  # noqa: E402
 
 
 def _read_csv(path: Path) -> list[dict[str, str]]:

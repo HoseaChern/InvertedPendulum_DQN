@@ -1,8 +1,7 @@
-"""Controller backend contract for the two-wheel balancing car.
+"""双驱平衡车的控制器后端契约.
 
-A backend owns the plant and the fixed control law.  The tuner supplies gains,
-reference commands and reads observations; it does not implement the 200 Hz
-loop.  Simulated and hardware-in-the-loop backends implement the same protocol.
+后端持有被控对象与固定控制律. 调参器提供增益与参考指令, 读取观测; 它不实现
+200 Hz 控制循环. 仿真与硬件在环后端实现同一协议.
 """
 
 from __future__ import annotations

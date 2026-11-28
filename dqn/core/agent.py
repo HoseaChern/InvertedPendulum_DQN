@@ -1,10 +1,10 @@
-"""Pure algorithm functions for DQN and Double DQN.
+"""DQN 与 Double DQN 的纯算法函数.
 
-Each function maps to one equation in docs/design.md:
-- ``epsilon_by_step`` and ``select_action``: equation (10)
-- ``compute_target``: equations (5) and (6)
-- ``optimize_model``: equations (7), (8) and (11)
-- ``sync_target``: equation (9)
+每个函数对应 docs/design.md 中的一条公式:
+- ``epsilon_by_step`` 与 ``select_action``: 式 (10)
+- ``compute_target``: 式 (5) 与 (6)
+- ``optimize_model``: 式 (7)、(8) 与 (11)
+- ``sync_target``: 式 (9)
 """
 
 from __future__ import annotations
@@ -15,9 +15,9 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from dqn.buffer import Batch
 from dqn.config import AgentConfig, ExplorationConfig
-from dqn.model import QNetwork
+from dqn.core.buffer import Batch
+from dqn.core.model import QNetwork
 
 
 @dataclass(frozen=True)

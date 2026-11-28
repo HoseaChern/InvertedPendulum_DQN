@@ -1,4 +1,4 @@
-"""Runtime helpers shared by training, evaluation and plotting."""
+"""训练、评估与绘图共享的运行时工具."""
 
 from __future__ import annotations
 

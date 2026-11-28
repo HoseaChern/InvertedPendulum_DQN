@@ -12,14 +12,14 @@ from dqn.config import (
 
 
 def test_base_config_loads() -> None:
-    cfg = load_config(Path("configs/base.toml"))
+    cfg = load_config(Path("configs/base.yaml"))
     assert cfg.run.name == "base"
     assert cfg.agent.double_dqn is True
     assert cfg.env.id == "CartPole-v1"
 
 
 def test_unknown_key_is_rejected() -> None:
-    with pytest.raises(ValueError, match="unknown key"):
+    with pytest.raises(ValueError, match="未知键"):
         config_from_dict({"agent": {"lr": 1e-3, "typo": 1}})
 
 
@@ -44,8 +44,8 @@ def test_test_seed_base_must_be_greater_than_validation() -> None:
 
 
 def test_save_reload_roundtrip(tmp_path: Path) -> None:
-    cfg = load_config(Path("configs/base.toml"))
-    path = tmp_path / "config.toml"
+    cfg = load_config(Path("configs/base.yaml"))
+    path = tmp_path / "config.yaml"
     save_config(path, cfg)
     reloaded = load_config(path)
     assert reloaded == cfg
@@ -53,7 +53,7 @@ def test_save_reload_roundtrip(tmp_path: Path) -> None:
 
 
 def test_overrides_are_validated() -> None:
-    cfg = load_config(Path("configs/base.toml"))
+    cfg = load_config(Path("configs/base.yaml"))
     updated = with_overrides(cfg, seed=3, total_steps=30000)
     assert updated.run.seed == 3
     assert updated.train.total_steps == 30000

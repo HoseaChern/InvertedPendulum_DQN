@@ -1,8 +1,7 @@
-"""Preallocated ring buffer for experience replay.
+"""经验回放的预分配环形缓冲区.
 
-The buffer stores $(s, a, r, s', \text{terminated})$ as in docs/design.md
-section 5.2.  ``truncated`` is deliberately absent: it changes episode
-bookkeeping, not the bootstrap mask in equations (5) and (6).
+按 docs/design.md 第 5.2 节存储 $(s, a, r, s', \text{terminated})$.
+``truncated`` 不进入缓冲区: 它只影响回合记账, 不改变式 (5) 与 (6) 的自举掩码.
 """
 
 from __future__ import annotations

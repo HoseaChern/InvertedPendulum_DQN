@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 import torch
 
-from dqn.agent import epsilon_by_step, select_action
 from dqn.config import ExplorationConfig
+from dqn.core.agent import epsilon_by_step, select_action
 
 
 def test_epsilon_endpoints() -> None:

@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from dqn.report import aggregate, collect
+from dqn.evaluation.report import aggregate, collect
 
 
 def _stats(mean_value: float) -> dict:

@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import torch
 
-from dqn.buffer import ReplayBuffer
+from dqn.core.buffer import ReplayBuffer
 
 
 def test_push_and_sample_shapes() -> None:

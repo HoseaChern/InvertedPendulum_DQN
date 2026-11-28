@@ -1,18 +1,18 @@
-"""Configuration loading, validation and snapshotting.
+"""配置加载、校验与快照.
 
-The configuration is intentionally split into sections that mirror the
-mathematical objects: environment, agent, exploration, training and evaluation.
-Unknown keys are rejected so that a typo cannot silently change an experiment.
+配置按数学对象分组: 环境、智能体、探索、训练与评估. 未知键直接报错, 避免
+拼写错误静默改变实验. 配置文件使用 YAML, 便于阅读与手写.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-import tomllib
 from dataclasses import asdict, dataclass, field, fields, replace
 from pathlib import Path
 from typing import Any
+
+import yaml
 
 
 @dataclass(frozen=True)
@@ -56,6 +56,7 @@ class TrainConfig:
     success_threshold: float = 475.0
     early_stop_patience: int = 3
     early_stop_min_steps: int = 20_000
+    checkpoint_interval: int = 0
 
 
 @dataclass(frozen=True)
@@ -90,15 +91,15 @@ def _build_section(name: str, data: dict[str, Any]) -> Any:
     allowed = {f.name for f in fields(cls)}
     unknown = set(data) - allowed
     if unknown:
-        raise ValueError(f"unknown key(s) in [{name}]: {sorted(unknown)}")
+        raise ValueError(f"{name} 节存在未知键: {sorted(unknown)}")
     return cls(**data)
 
 
 def config_from_dict(data: dict[str, Any]) -> Config:
-    """Build a Config from a TOML-like dictionary and validate it."""
+    """由 YAML 字典构造并校验 Config."""
     unknown = set(data) - set(_SECTION_TYPES)
     if unknown:
-        raise ValueError(f"unknown section(s): {sorted(unknown)}")
+        raise ValueError(f"存在未知配置节: {sorted(unknown)}")
     sections = {name: _build_section(name, data.get(name, {})) for name in _SECTION_TYPES}
     cfg = Config(**sections)
     validate_config(cfg)
@@ -106,69 +107,74 @@ def config_from_dict(data: dict[str, Any]) -> Config:
 
 
 def load_config(path: str | Path) -> Config:
-    with Path(path).open("rb") as fh:
-        return config_from_dict(tomllib.load(fh))
+    with Path(path).open(encoding="utf-8") as fh:
+        data = yaml.safe_load(fh)
+    if not isinstance(data, dict):
+        raise ValueError(f"{path} 的根节点必须是映射")
+    return config_from_dict(data)
 
 
 def validate_config(cfg: Config) -> None:
-    """Reject values that would make the formulas meaningless."""
+    """拒绝会让公式失去意义的取值."""
     if not (0.0 < cfg.agent.gamma < 1.0):
-        raise ValueError("agent.gamma must be in (0, 1)")
+        raise ValueError("agent.gamma 必须在 (0, 1) 内")
     if cfg.agent.lr <= 0.0:
-        raise ValueError("agent.lr must be positive")
+        raise ValueError("agent.lr 必须为正")
     if cfg.agent.batch_size <= 0:
-        raise ValueError("agent.batch_size must be positive")
+        raise ValueError("agent.batch_size 必须为正")
     if cfg.agent.buffer_size < cfg.agent.batch_size:
-        raise ValueError("agent.buffer_size must be >= agent.batch_size")
+        raise ValueError("agent.buffer_size 必须不小于 agent.batch_size")
     if cfg.agent.warmup_steps < 0:
-        raise ValueError("agent.warmup_steps must be non-negative")
+        raise ValueError("agent.warmup_steps 必须非负")
     if cfg.agent.warmup_steps > cfg.train.total_steps:
-        raise ValueError("agent.warmup_steps must be <= train.total_steps")
+        raise ValueError("agent.warmup_steps 必须不大于 train.total_steps")
     if cfg.agent.target_update_interval <= 0:
-        raise ValueError("agent.target_update_interval must be positive")
+        raise ValueError("agent.target_update_interval 必须为正")
     if cfg.agent.huber_delta <= 0.0:
-        raise ValueError("agent.huber_delta must be positive")
+        raise ValueError("agent.huber_delta 必须为正")
     if cfg.agent.grad_clip_norm <= 0.0:
-        raise ValueError("agent.grad_clip_norm must be positive")
+        raise ValueError("agent.grad_clip_norm 必须为正")
     if cfg.agent.hidden_dim <= 0:
-        raise ValueError("agent.hidden_dim must be positive")
+        raise ValueError("agent.hidden_dim 必须为正")
     if not (0.0 <= cfg.exploration.eps_end <= cfg.exploration.eps_start <= 1.0):
-        raise ValueError("exploration must satisfy 0 <= eps_end <= eps_start <= 1")
+        raise ValueError("探索参数必须满足 0 <= eps_end <= eps_start <= 1")
     if cfg.exploration.eps_decay_steps <= 0:
-        raise ValueError("exploration.eps_decay_steps must be positive")
+        raise ValueError("exploration.eps_decay_steps 必须为正")
     if cfg.train.total_steps <= 0:
-        raise ValueError("train.total_steps must be positive")
+        raise ValueError("train.total_steps 必须为正")
     if cfg.train.eval_interval <= 0:
-        raise ValueError("train.eval_interval must be positive")
+        raise ValueError("train.eval_interval 必须为正")
     if cfg.train.eval_episodes <= 0:
-        raise ValueError("train.eval_episodes must be positive")
+        raise ValueError("train.eval_episodes 必须为正")
     if not 0.0 <= cfg.train.success_threshold <= 500.0:
-        raise ValueError("train.success_threshold must be in [0, 500]")
+        raise ValueError("train.success_threshold 必须在 [0, 500] 内")
     if cfg.train.early_stop_patience < 0:
-        raise ValueError("train.early_stop_patience must be non-negative")
+        raise ValueError("train.early_stop_patience 必须非负")
     if cfg.train.early_stop_min_steps < 0:
-        raise ValueError("train.early_stop_min_steps must be non-negative")
+        raise ValueError("train.early_stop_min_steps 必须非负")
     if cfg.train.early_stop_min_steps > cfg.train.total_steps:
-        raise ValueError("train.early_stop_min_steps must be <= train.total_steps")
+        raise ValueError("train.early_stop_min_steps 必须不大于 train.total_steps")
+    if cfg.train.checkpoint_interval < 0:
+        raise ValueError("train.checkpoint_interval 必须非负")
     if cfg.eval.episodes <= 0:
-        raise ValueError("eval.episodes must be positive")
+        raise ValueError("eval.episodes 必须为正")
     if cfg.eval.validation_seed_base < 0 or cfg.eval.test_seed_base < 0:
-        raise ValueError("eval seed bases must be non-negative")
+        raise ValueError("评估种子基址必须非负")
     if cfg.eval.test_seed_base <= cfg.eval.validation_seed_base:
-        raise ValueError("eval.test_seed_base must be greater than validation_seed_base")
+        raise ValueError("eval.test_seed_base 必须大于 validation_seed_base")
     if not (cfg.run.device == "cpu" or cfg.run.device.startswith("cuda")):
-        raise ValueError("run.device must be 'cpu' or start with 'cuda'")
+        raise ValueError("run.device 必须是 cpu 或以 cuda 开头")
     if cfg.env.id != "CartPole-v1":
-        raise ValueError("only CartPole-v1 is supported by CartPoleAdapter")
+        raise ValueError("当前 CartPoleAdapter 只支持 CartPole-v1")
 
 
 def with_overrides(cfg: Config, **overrides: Any) -> Config:
-    """Return a validated copy with selected top-level fields replaced."""
+    """返回替换指定字段后的已校验副本."""
     run_updates = {k: v for k, v in overrides.items() if k in {"name", "seed", "device"}}
     train_updates = {k: v for k, v in overrides.items() if k in {"total_steps", "eval_interval"}}
     unknown = set(overrides) - set(run_updates) - set(train_updates)
     if unknown:
-        raise ValueError(f"unknown override(s): {sorted(unknown)}")
+        raise ValueError(f"存在未知覆盖项: {sorted(unknown)}")
     new_cfg = replace(
         cfg,
         run=replace(cfg.run, **run_updates) if run_updates else cfg.run,
@@ -187,25 +193,12 @@ def config_sha256(cfg: Config) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-def _toml_value(value: Any) -> str:
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, str):
-        return json.dumps(value)
-    if isinstance(value, float):
-        return repr(value)
-    if isinstance(value, int):
-        return str(value)
-    raise TypeError(f"unsupported TOML value: {value!r}")
-
-
 def save_config(path: str | Path, cfg: Config) -> None:
-    """Write a minimal TOML snapshot with stable section order."""
-    lines: list[str] = []
-    data = config_to_dict(cfg)
-    for section, values in data.items():
-        lines.append(f"[{section}]")
-        for key, value in values.items():
-            lines.append(f"{key} = {_toml_value(value)}")
-        lines.append("")
-    Path(path).write_text("\n".join(lines), encoding="utf-8")
+    """写入 YAML 快照, 保持配置节顺序."""
+    text = yaml.safe_dump(
+        config_to_dict(cfg),
+        sort_keys=False,
+        allow_unicode=True,
+        default_flow_style=False,
+    )
+    Path(path).write_text(text, encoding="utf-8")

@@ -1,7 +1,7 @@
 import pytest
 import torch
 
-from dqn.agent import compute_target
+from dqn.core.agent import compute_target
 
 
 def _inputs():

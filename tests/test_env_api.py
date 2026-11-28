@@ -1,8 +1,7 @@
-"""Contract tests for the CartPole-v1 environment.
+"""CartPole-v1 环境契约测试.
 
-These tests pin the facts that the design depends on:
-observation layout, action space, terminal-step reward, and the distinction
-between MDP termination and time-limit truncation.
+固定设计所依赖的事实: 观测布局、动作空间、终止步奖励, 以及 MDP 终止与
+时间截断的区别.
 """
 
 import gymnasium as gym

@@ -1,6 +1,6 @@
-"""Minimal PD baseline for CartPole.
+"""CartPole 的最小 PD 基线.
 
-The controller uses full state feedback and needs no training:
+控制器使用全状态反馈, 不需要训练:
 
 $$
 u = k_\\theta\\theta + k_{\\dot\\theta}\\dot{\\theta}
@@ -8,8 +8,8 @@ u = k_\\theta\\theta + k_{\\dot\\theta}\\dot{\\theta}
 a = \\mathbb{1}[u > 0].
 $$
 
-Gains are selected on validation seeds and frozen before the test-set report.
-This module is a reference baseline, not part of the DQN training graph.
+增益在验证种子上确认后冻结, 再做测试集报告. 本模块是参考基线, 不进入 DQN
+训练图.
 """
 
 from __future__ import annotations
@@ -21,8 +21,8 @@ from pathlib import Path
 import numpy as np
 
 from dqn.envs import CartPoleAdapter
-from dqn.rollout import EvalResult, evaluate_policy
 from dqn.runtime import write_json
+from dqn.training.rollout import EvalResult, evaluate_policy
 
 
 @dataclass(frozen=True)

@@ -1,7 +1,0 @@
-[run]
-name = "eps_20000"
-seed = 0
-device = "cpu"
-
-[exploration]
-eps_decay_steps = 20000

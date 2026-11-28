@@ -1,7 +1,7 @@
 import csv
 from pathlib import Path
 
-from dqn.compare import load_curve, plot_curves
+from dqn.evaluation.compare import load_curve, plot_curves
 
 
 def _write_eval(root: Path, seed: int, values: list[tuple[int, str, float]]) -> None:

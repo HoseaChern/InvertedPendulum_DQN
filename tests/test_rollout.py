@@ -1,5 +1,5 @@
 from dqn.envs import TerminationReason
-from dqn.rollout import EpisodeRecord, summarize
+from dqn.training.rollout import EpisodeRecord, summarize
 
 
 def _record(return_: float, length: int, reason: TerminationReason, terminated: bool, truncated: bool):

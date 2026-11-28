@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from dqn.config import config_from_dict
-from dqn.train import train
+from dqn.training.train import train
 
 
 def test_early_stop_uses_validation_and_writes_best_test(tmp_path: Path) -> None:

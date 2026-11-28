@@ -1,7 +1,0 @@
-[run]
-name = "double_off"
-seed = 0
-device = "cpu"
-
-[agent]
-double_dqn = false

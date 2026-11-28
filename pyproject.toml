@@ -3,10 +3,12 @@ name = "inverted-pendulum-dqn"
 version = "0.1.0"
 description = "DQN control on CartPole with a reproducible, formula-first implementation"
 readme = "README.md"
+license = { text = "Apache-2.0" }
 requires-python = ">=3.12"
 dependencies = [
     "gymnasium",
     "numpy",
+    "pyyaml>=6.0.4",
     "torch",
 ]
 

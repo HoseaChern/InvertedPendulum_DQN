@@ -1,7 +1,0 @@
-[run]
-name = "gamma_0.95"
-seed = 0
-device = "cpu"
-
-[agent]
-gamma = 0.95
