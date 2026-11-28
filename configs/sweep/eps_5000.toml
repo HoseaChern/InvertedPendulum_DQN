@@ -1,0 +1,7 @@
+[run]
+name = "eps_5000"
+seed = 0
+device = "cpu"
+
+[exploration]
+eps_decay_steps = 5000

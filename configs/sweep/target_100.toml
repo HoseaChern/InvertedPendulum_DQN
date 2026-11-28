@@ -1,0 +1,7 @@
+[run]
+name = "target_100"
+seed = 0
+device = "cpu"
+
+[agent]
+target_update_interval = 100
