@@ -1,6 +1,6 @@
 # 双驱平衡车参数自整定接口(非主线)
 
-本文记录 `~/Documents/PlatformIO_project/FishBotCtrl_ESP32` 的真实控制律、参数与接口缺口. 该扩展不被 `dqn/` 导入, 不进入本次作业验收; 其作用是让未来的参数自整定代码从一开始就对接实际固件, 而不是虚构一个不存在的接口.
+本文记录 `~/Documents/PlatformIO_project/FishBotCtrl_ESP32` 的真实控制律、参数与接口缺口. 对应远程仓库为 `https://github.com/HoseaChern/YuxiangROS-PIO-learning`, 分析提交为 `595b292`. 该扩展不被 `dqn/` 导入, 不进入本次作业验收; 其作用是让未来的参数自整定代码从一开始就对接实际固件, 而不是虚构一个不存在的接口.
 
 ## 1. 固件事实
 

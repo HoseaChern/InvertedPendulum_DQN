@@ -146,6 +146,8 @@ latexmk -xelatex -interaction=nonstopmode report.tex
 
 产物: `docs/report/report.pdf`. 代码截图来自 `dqn/core/agent.py`, `dqn/core/buffer.py`, `dqn/training/train.py`, `dqn/envs/adapter.py` 的固定行范围; 修改这些文件后需同步 `docs/report/make_code_shots.py` 的行号.
 
+提交版使用本地 `docs/report/report_secrets.tex` (已填写姓名与学号, 被 `.gitignore` 忽略); 编译命令相同, 产物为 `docs/report/report_secrets.pdf`.
+
 ## 10. 故障排除
 
 见 `docs/troubleshooting.md`.

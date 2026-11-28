@@ -24,6 +24,12 @@
 
 [11] OpenAI Gym Wiki. Table of environments. 访问日期 2026-11-28. <https://github.com/openai/gym/wiki/Table-of-environments>
 
+[12] Hansen N. The CMA Evolution Strategy: A Comparing Review. arXiv:1604.00772, 2016. <https://arxiv.org/abs/1604.00772>
+
+[13] Snoek J, Larochelle H, Adams R P. Practical Bayesian Optimization of Machine Learning Algorithms. NeurIPS, 2012. <https://arxiv.org/abs/1206.2944>
+
+[14] HoseaChern. YuxiangROS-PIO-learning: ESP32-S3 two-wheel self-balancing firmware. GitHub, commit 595b292, 2026. <https://github.com/HoseaChern/YuxiangROS-PIO-learning>
+
 ## 说明
 
 1. 475 分判据来自 [11] 的社区约定, 不是 Gymnasium 官方文档 [7] 的结论. 官方文档给出最大回报 500 与奖励定义.
