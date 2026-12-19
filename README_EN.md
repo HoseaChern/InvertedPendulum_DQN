@@ -40,7 +40,6 @@ InvertedPendulum_DQN/
 │   ├── training/       training loop and rollout
 │   └── evaluation/     evaluation, reporting, plotting, animation
 ├── baselines/          PD classical-control baseline
-├── tuning/             FishBot gain-tuning interface, non-mainline
 ├── configs/            YAML training configurations
 ├── tests/              formula-level and environment contract tests
 ├── docs/               design, reproduction, experiments, report and figures
@@ -62,7 +61,7 @@ The variable only affects pytest plugin autoloading; it does not change project 
 
 ## Documentation
 
-Start at `docs/index.md`: theory in `docs/design.md`, commands in `docs/reproduction.md`, measurements in `docs/experiments.md`, the two-wheel interface and tuning plan in `docs/fishbot-extension.md`. The LaTeX report is `docs/report/report.tex`; the compiled PDF is `docs/report/report.pdf`.
+Start at `docs/index.md`: theory in `docs/design.md`, commands in `docs/reproduction.md`, measurements in `docs/experiments.md`; the two-wheel gain-tuning extension is in the firmware repository, with the entry point at `docs/fishbot-extension.md`. The LaTeX report is `docs/report/report.tex`; the compiled PDF is `docs/report/report.pdf`.
 
 ## License
 

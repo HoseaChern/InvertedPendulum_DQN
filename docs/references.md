@@ -36,4 +36,4 @@
 
 1. 475 分判据来自 [11] 的社区约定, 不是 Gymnasium 官方文档 [7] 的结论. 官方文档给出最大回报 500 与奖励定义.
 2. CartPole 的奖励包含终止步, 出处为 [7] 与 `gymnasium 1.4.0` 源码.
-3. 双驱车参数与接口以本地仓库 `FishBotCtrl_ESP32` 的 `include/RobotConfig/config.example.h` 与 `src/main.cpp` 为准, 不引用外部资料.
+3. 双驱车三环增益自整定的模型、接口与参数以固件仓库 [FishBotCtrl_ESP32](https://github.com/HoseaChern/YuxiangROS-PIO-learning) 的 `docs/design/08_auto_tuning.md`、`tuning/`、`include/RobotConfig/config.h` 与 `src/fishbot_ctrl/main.cpp` 为准; 入口见 `docs/fishbot-extension.md`.

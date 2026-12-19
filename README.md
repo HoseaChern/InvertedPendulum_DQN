@@ -40,7 +40,6 @@ InvertedPendulum_DQN/
 │   ├── training/       训练循环与 rollout
 │   └── evaluation/     评估、汇总、绘图与动画
 ├── baselines/          PD 经典控制基线
-├── tuning/             双驱车参数自整定接口, 非主线
 ├── configs/            YAML 训练配置
 ├── tests/              公式级与环境契约测试
 ├── docs/               设计、复现、实验、报告与图
@@ -63,7 +62,7 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run pytest
 
 ## 文档
 
-从 `docs/index.md` 进入: 理论见 `docs/design.md`, 命令见 `docs/reproduction.md`, 数值见 `docs/experiments.md`, 双驱车接口、路线与参数自整定方案见 `docs/fishbot-extension.md`. LaTeX 报告见 `docs/report/report.tex`, 编译产物 `docs/report/report.pdf`.
+从 `docs/index.md` 进入: 理论见 `docs/design.md`, 命令见 `docs/reproduction.md`, 数值见 `docs/experiments.md`; 双驱车参数自整定位于固件仓库, 入口见 `docs/fishbot-extension.md`. LaTeX 报告见 `docs/report/report.tex`, 编译产物 `docs/report/report.pdf`.
 
 ## 许可
 

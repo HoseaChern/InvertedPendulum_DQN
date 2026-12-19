@@ -79,7 +79,7 @@
 
 \subsection{非目标}
 
-本文不实现超级马里奥任务, 不引入 \code{stable-baselines3} 等算法封装库, 不把 PID 嵌入 DQN 策略内部, 不使用 \code{pygame} 实时渲染. 双驱平衡车的固件与参数自整定器不在本仓库实现; 本仓库只保留与真实固件字段对应的接口契约.
+本文不实现超级马里奥任务, 不引入 \code{stable-baselines3} 等算法封装库, 不把 PID 嵌入 DQN 策略内部, 不使用 \code{pygame} 实时渲染. 双驱平衡车的固件与参数自整定器不在本仓库实现; 自整定的设计、模型与代码位于固件仓库, 入口见 \code{docs/fishbot-extension.md}.
 
 \section{相关工作}
 
@@ -444,7 +444,7 @@ PD 控制律为
 
 \subsection{实际固件对象}
 
-参数自整定的对象是实际双驱平衡车固件仓库 \cite{fishbotrepo} (提交 \code{595b292}). 固件在 ESP32-S3 上以 200 Hz 运行三环串级控制:
+参数自整定的对象是实际双驱平衡车固件仓库 \cite{fishbotrepo} (分析提交 \code{db25120}). 固件在 ESP32-S3 上以 200 Hz 运行三环串级控制:
 
 \begin{equation}
     u_v=K_p^v(v_{\text{set}}-v)+K_i^v\sum(v_{\text{set}}-v),\qquad
@@ -458,19 +458,19 @@ PD 控制律为
     u_L=u_\theta+u_\psi,\qquad u_R=u_\theta-u_\psi.
 \end{equation}
 
-其中 $u_v$ 限幅为 10 deg, $u_\theta$ 限幅为 100 PWM, $u_\psi$ 限幅为 60 PWM; 起控角为 8 deg, 倒地保护角为 45 deg. 固件参数位于 \code{include/RobotConfig/config.example.h}, 目前是编译期常量:
+其中 $u_v$ 限幅为 10 deg, $u_\theta$ 限幅为 100 PWM, $u_\psi$ 限幅为 60 PWM; 起控角为 8 deg, 倒地保护角为 45 deg. 固件参数位于 \code{include/RobotConfig/config.h} (模板 \code{config.example.h} 的数值不同), 目前是编译期常量; 基线取本地 \code{config.h}:
 
 \begin{table}[H]
     \centering
-    \caption{固件中的可整定增益}
+    \caption{固件中的可整定增益 (本地 \code{config.h} 基线)}
     \begin{tabular}{lll}
         \toprule
         符号 & 含义 & 当前值 \\
         \midrule
-        \code{UPRIGHT_KP} & 直立环比例, PWM/deg & 13.125 \\
-        \code{UPRIGHT_KD} & 直立环微分, PWM/(deg/s) & 1.03125 \\
-        \code{SPEED_KP} & 速度环比例, deg/(mm/s) & 0.05 \\
-        \code{SPEED_KI} & 速度环积分, deg/(mm/s) & 0.00025 \\
+        \code{UPRIGHT_KP} & 直立环比例, PWM/deg & 15.0 \\
+        \code{UPRIGHT_KD} & 直立环微分, PWM/(deg/s) & 0.9 \\
+        \code{SPEED_KP} & 速度环比例, deg/(mm/s) & 0.03625 \\
+        \code{SPEED_KI} & 速度环积分, deg/(mm/s) & 0.00018125 \\
         \code{TURN_KP} & 转向环比例, PWM/deg & 1.0 \\
         \code{TURN_KD} & 转向环阻尼, PWM/(deg/s) & 0.6 \\
         \bottomrule
@@ -489,16 +489,17 @@ PD 控制律为
 \begin{equation}\label{eq:tuning-cost}
     J(\rho)=\frac{1}{T}\sum_{t=1}^{T}
     \left(w_\theta\theta_t^2+w_{\dot\theta}\dot{\theta}_t^2
-    +w_v(v_t-v_t^{\text{ref}})^2+w_u u_t^2\right)
+    +w_v(v_t-v_t^{\text{ref}})^2
+    +w_{\omega_z}(\omega_{z,t}-\omega_{z,t}^{\text{ref}})^2+w_u u_t^2\right)
     +w_f\mathbb{1}[\text{fall}].
 \end{equation}
-权重 $w_\theta,w_{\dot\theta},w_v,w_u,w_f$ 需在实验文档中按量纲归一化后确定; 初值使各项在标称轨迹上同量级. 该代价与 CartPole 的每步 $+1$ 奖励不同: 它是控制器性能指标, 不是 MDP 回报.
+权重 $w_\theta,w_{\dot\theta},w_v,w_{\omega_z},w_u,w_f$ 需在实验文档中按量纲归一化后确定; 初值使各项在标称轨迹上同量级. 其中 $w_{\omega_z}$ 项约束转向角速度跟踪, 因为转向指令折算系数 $-K_d^\psi/K_p^\psi$ 依赖两个转向增益之比的耦合. 该代价与 CartPole 的每步 $+1$ 奖励不同: 它是控制器性能指标, 不是 MDP 回报.
 
 \subsection{优化器与接口}
 
 优化器优先选择 CMA-ES \cite{hansen2001}: 它适合连续、低维、带噪声的增益搜索, 不要求对固件求导. 硬件试次昂贵时改用贝叶斯优化 \cite{snoek2012}, 以较少试次建立代理模型. 不把离散 DQN 当作增益优化器, 因为 DQN 输出动作而不是增益.
 
-代码中保留非主线接口 \code{tuning/}: \code{params.py} 的字段与固件增益一一对应; \code{backend.py} 定义 \code{PlantBackend} 的复位、步进与观测; \code{cost.py} 实现式 \eqref{eq:tuning-cost}. 仿真后端与硬件在环后端共享同一协议, 但当前只完成契约与单元测试, 不承诺直接上机.
+自整定框架位于固件仓库的 \code{tuning/} 与 \code{docs/design/08_auto_tuning.md}, 入口见 \code{docs/fishbot-extension.md}. 框架中 \code{params.py} 的字段与固件增益一一对应; \code{backend.py} 定义 \code{PlantBackend} 的配置、复位、步进与观测; \code{cost.py} 实现式 \eqref{eq:tuning-cost}; \code{sim/} 复刻固件三环控制律并给出简化被控对象仿真后端. 仿真后端与硬件在环后端共享同一协议, 但当前只完成契约与仿真骨架, 不承诺直接上机.
 
 \subsection{接入缺口与安全边界}
 
@@ -528,7 +529,7 @@ PD 控制律为
 
 本文把 CartPole 作为一个最小闭环, 验证了从公式到代码、从代码到实验、从实验到报告的完整链路. 与单纯追求 500 分相比, 更有价值的产物是评估协议、全部种子结果、消融因果链与可复现的产物结构.
 
-本文的局限是: CartPole 低维、无摩擦、单轴, 结论不能直接迁移到双驱车的耦合动力学; DQN 输出离散动作, 不能直接作为增益优化器; 训练默认 CPU, CUDA 结果不承诺逐位复现. 后续工作是把 \code{tuning/} 的契约落到实际固件: 增加运行期增益写入与姿态遥测, 建立简化模型或硬件在环后端, 用 CMA-ES 在仿真中搜索、在硬件上小范围验证. 这条路线复用本文的配置、种子、rollout、评估与归档骨架, 但不复用 Q 网络与回放.
+本文的局限是: CartPole 低维、无摩擦、单轴, 结论不能直接迁移到双驱车的耦合动力学; DQN 输出离散动作, 不能直接作为增益优化器; 训练默认 CPU, CUDA 结果不承诺逐位复现. 后续工作是在固件仓库完善自整定框架: 增加运行期增益写入与姿态遥测, 用阶段 0 辨识数据校准简化模型, 用 CMA-ES 在仿真中搜索、在硬件上小范围验证. 这条路线复用本文的配置、种子、rollout、评估与归档骨架, 但不复用 Q 网络与回放.
 
 \paragraph{代码可用性}
 完整代码、YAML 配置、实验归档、阶段动画与 LaTeX 源码见 \cite{thisrepo}. 训练、评估、汇总与绘图命令见仓库的 \code{docs/reproduction.md}; 归档结果见 \code{experiments/logs/}.
@@ -546,7 +547,7 @@ PD 控制律为
     \bibitem{gymwiki} OpenAI Gym Wiki. Table of environments. 访问日期 2026-11-28. \url{https://github.com/openai/gym/wiki/Table-of-environments}
     \bibitem{hansen2001} Hansen N. The CMA Evolution Strategy: A Comparing Review. arXiv:1604.00772, 2016. \url{https://arxiv.org/abs/1604.00772}
     \bibitem{snoek2012} Snoek J, Larochelle H, Adams R P. Practical Bayesian Optimization of Machine Learning Algorithms. NeurIPS, 2012. \url{https://arxiv.org/abs/1206.2944}
-    \bibitem{fishbotrepo} HoseaChern. YuxiangROS-PIO-learning: ESP32-S3 two-wheel self-balancing firmware. GitHub, commit 595b292, 2026. \url{https://github.com/HoseaChern/YuxiangROS-PIO-learning}
+    \bibitem{fishbotrepo} HoseaChern. YuxiangROS-PIO-learning: ESP32-S3 two-wheel self-balancing firmware. GitHub, analyzed commit db25120, 2026. \url{https://github.com/HoseaChern/YuxiangROS-PIO-learning}
     \bibitem{thisrepo} HoseaChern. InvertedPendulum\_DQN: Double DQN CartPole control with reproducible experiments. GitHub, 2026. 访问日期 2026-11-28. \url{https://github.com/HoseaChern/InvertedPendulum_DQN}
 \end{thebibliography}
 

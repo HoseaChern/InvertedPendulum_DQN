@@ -230,7 +230,7 @@ $$
 
 ## 9. 扩展边界
 
-`dqn/` 只依赖 `gymnasium`、`numpy`、`pyyaml`、`torch`; 不导入 `tuning/`, 不依赖 ROS 或微控制器. 双驱车的真实字段与接入缺口见 `docs/fishbot-extension.md`. 该扩展为非主线, 不进入本次作业验收.
+`dqn/` 只依赖 `gymnasium`、`numpy`、`pyyaml`、`torch`; 不依赖 ROS 或微控制器. 双驱车三环增益自整定位于固件仓库, 入口见 `docs/fishbot-extension.md`; 该扩展为非主线, 不进入本次作业验收.
 
 ## 10. 已知限制
 
@@ -259,4 +259,4 @@ $$
 | 评估集泄漏 | 训练种子与评估种子重叠 | 验证种子 10000 起, 测试种子 20000 起 |
 | 环境版本漂移 | `gymnasium` 升级后奖励或 API 变化 | `uv.lock` 锁定; 契约测试 |
 | CPU/GPU 非确定性 | 同种子结果不同 | 默认 CPU; 记录线程数; CUDA 只报统计 |
-| 双驱车接口与固件不符 | 参数字段或单位不一致 | 以 `FishBotCtrl_ESP32` 的 `config.example.h` 为准 |
+| 双驱车接口与固件不符 | 参数字段或单位不一致 | 以固件仓库 `FishBotCtrl_ESP32` 的设计文档与 `config.h` 为准 |

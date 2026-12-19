@@ -33,7 +33,7 @@ uv sync --frozen
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run pytest
 uv run ruff check .
 uv run ruff format --check .
-markdownlint-cli2 README.md README_EN.md docs/*.md tuning/*.md experiments/logs/*.md
+markdownlint-cli2 README.md README_EN.md docs/*.md experiments/logs/*.md
 ```
 
 `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` 是本机 ROS 2 `PYTHONPATH` 污染的对策; 不加该变量时 pytest 会加载 `launch_testing` 并因缺少 `yaml` 失败. 该变量不影响项目依赖.
