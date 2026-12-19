@@ -1,5 +1,5 @@
 {
-  "command": "/home/changli/Documents/InvertedPendulum_DQN/.venv/bin/python /home/changli/Documents/InvertedPendulum_DQN/dqn/train.py --config configs/sweep/lr_5e-4.toml --force",
+  "command": "python dqn/train.py --config configs/sweep/lr_5e-4.toml --force",
   "config_sha256": "a7a45a5479637f3ae4b1815c17ef2dbaa0f6c6dee72605fcaf396549762aadfa",
   "device": "cpu",
   "duration_s": 116.459979,

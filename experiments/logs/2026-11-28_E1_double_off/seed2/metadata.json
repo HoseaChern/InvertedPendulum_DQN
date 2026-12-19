@@ -1,5 +1,5 @@
 {
-  "command": "/home/changli/Documents/InvertedPendulum_DQN/.venv/bin/python /home/changli/Documents/InvertedPendulum_DQN/dqn/train.py --config configs/sweep/double_off.toml --seed 2 --force",
+  "command": "python dqn/train.py --config configs/sweep/double_off.toml --seed 2 --force",
   "config_sha256": "6fd1148588b3bf4fb22acbc164801a8891985e7763626279dd6d166489e4870a",
   "device": "cpu",
   "duration_s": 112.295908,

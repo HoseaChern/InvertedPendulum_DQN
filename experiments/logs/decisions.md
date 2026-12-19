@@ -5,7 +5,7 @@
 ## 2026-11-28 工程初始化
 
 - 原计划: 在 `DeepLearning/DeepQNetwork/` 下作为父 uv 工程的子目录, 使用 `src/` 布局, 命令以 `uv run --project ../..` 执行.
-- 改动: 仓库根设为 `/home/changli/Documents/InvertedPendulum_DQN`, 独立 `pyproject.toml` 与 `uv.lock`, flat 布局, 包目录 `dqn/` 位于根.
+- 改动: 仓库根设为工作区目录, 独立 `pyproject.toml` 与 `uv.lock`, flat 布局, 包目录 `dqn/` 位于根.
 - 原因: 当前工作区即项目根, 父目录不存在计划书假设的 uv 工程; flat 布局符合用户要求并缩短导入路径.
 - 影响面: 原规划稿第 1.3、4.1、6 节的路径与命令全部失效, 需在计划修订时重写.
 

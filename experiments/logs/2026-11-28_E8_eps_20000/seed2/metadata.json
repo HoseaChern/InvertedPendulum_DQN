@@ -1,5 +1,5 @@
 {
-  "command": "/home/changli/Documents/InvertedPendulum_DQN/.venv/bin/python /home/changli/Documents/InvertedPendulum_DQN/dqn/train.py --config configs/sweep/eps_20000.toml --seed 2 --force",
+  "command": "python dqn/train.py --config configs/sweep/eps_20000.toml --seed 2 --force",
   "config_sha256": "823874f56b207346b0176966c48126fad680544029d7bbc172aae442d7fb6ca8",
   "device": "cpu",
   "duration_s": 96.194476,
